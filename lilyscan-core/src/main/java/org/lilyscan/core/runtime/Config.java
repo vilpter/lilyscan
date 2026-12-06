@@ -35,6 +35,9 @@ public final class Config {
 
     /** Stage 0: born-digital PDF pages are rendered at this resolution for the engine. */
     public static final int PDF_RENDER_DPI = 400;
+    /** The most pixels a page sent to the engine may have: Audiveris refuses larger images
+     *  ({@code LoadStep.maxPixelCount}, 20,000,000 by default), so Lilyscan scales them down. */
+    public static final long ENGINE_MAX_PIXELS = 20_000_000L;
     /** A PDF page is a scan when one image covers at least this share of it. */
     public static final double PDF_RASTER_COVER = 0.8;
 
