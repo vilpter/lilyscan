@@ -187,6 +187,18 @@ public final class PdfPages {
         return out;
     }
 
+    /**
+     * Page {@code number} (from 1) of a PDF in grayscale at its own resolution ({@link #nativeDpi}:
+     * a scanned page keeps its pixels), as a scan of it would be.
+     */
+    public static BufferedImage renderNative(java.nio.file.Path src, int number) throws IOException {
+        try (PDDocument doc = org.apache.pdfbox.Loader.loadPDF(src.toFile())) {
+            if (number < 1 || number > doc.getNumberOfPages()) throw new IOException("no page " + number + " in " + src);
+            PDPage page = doc.getPage(number - 1);
+            return render(new PDFRenderer(doc), page, number - 1, nativeDpi(page));
+        }
+    }
+
     /** A copy of the PDF holding only the pages {@code keep} (numbered from 1), in that order. */
     public static void select(java.nio.file.Path src, List<Integer> keep, java.nio.file.Path dst) throws IOException {
         try (PDDocument doc = org.apache.pdfbox.Loader.loadPDF(src.toFile()); PDDocument out = new PDDocument()) {

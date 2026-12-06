@@ -11,6 +11,7 @@ dependencies {
 
 dependencies {
     testImplementation testFixtures(project(':lilyscan-core'))
+    testImplementation libs.pdfbox
 }
 
 tasks.withType(Test).configureEach {

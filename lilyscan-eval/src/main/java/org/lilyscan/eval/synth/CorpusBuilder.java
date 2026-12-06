@@ -15,6 +15,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 import org.lilyscan.core.Versions;
+import org.lilyscan.core.ingest.PdfPages;
 import org.lilyscan.core.ir.MusicXml;
 import org.lilyscan.core.ir.MusicXmlWriter;
 import org.lilyscan.core.ir.Score;
@@ -29,6 +30,11 @@ import org.lilyscan.core.util.ProcessRunner;
  * ground truth ({@code ground_truth.musicxml}), its engraving ({@code score.pdf}, a 300 DPI
  * {@code score.png}), a simulated scan ({@code scan.png}) and photo ({@code photo.png}), and a
  * {@code manifest.json} the evaluation harness reads.
+ * <p>
+ * A piece with a {@code scan} is a real printed page instead: its inputs are that page as a PDF
+ * ({@code score.pdf}) and as an image at its own resolution ({@code scan.png}). Nothing is
+ * engraved, so the admission checks do not apply; the page is checked by eye against the ground
+ * truth and the result recorded in the manifest's {@code review}.
  */
 public final class CorpusBuilder {
     private CorpusBuilder() {}
@@ -36,6 +42,7 @@ public final class CorpusBuilder {
     public static final List<String> VARIANTS = List.of("pdf", "png", "scan", "photo");
     static final Map<String, String> FILES = Map.of("pdf", "score.pdf", "png", "score.png", "scan", "scan.png",
             "photo", "photo.png");
+    static final List<String> SCAN_VARIANTS = List.of("pdf", "scan");
     static final int PNG_DPI = 300;
     // Corpus pieces are sized to fit one page, so each raster variant is a single image.
     private static final String ONE_PAGE = "\n\\paper { page-count = #1 }\n";
@@ -52,9 +59,14 @@ public final class CorpusBuilder {
 
         boolean complete() {
             if (!Files.isRegularFile(groundTruth())) return false;
-            for (String v : VARIANTS) if (!Files.isRegularFile(root.resolve(FILES.get(v)))) return false;
+            for (String v : variants(spec)) if (!Files.isRegularFile(root.resolve(FILES.get(v)))) return false;
             return true;
         }
+    }
+
+    /** The input variants a piece has: a real page has no engraved PNG and no simulated photo. */
+    static List<String> variants(CorpusSpec.Piece spec) {
+        return spec.scan() != null ? SCAN_VARIANTS : VARIANTS;
     }
 
     /**
@@ -64,6 +76,7 @@ public final class CorpusBuilder {
     public static List<Item> build(Path specPath, Path outDir, Set<String> only, boolean force, Path cache,
             Settings s, Consumer<String> log) throws IOException {
         List<Item> items = new ArrayList<>();
+        Path specDir = specPath.toAbsolutePath().getParent();
         for (CorpusSpec.Piece spec : CorpusSpec.load(specPath)) {
             Path root = outDir.resolve(spec.id());
             String[] origin = origin(spec, cache);
@@ -94,6 +107,13 @@ public final class CorpusBuilder {
             }
             if (!spec.generated() && (score.title == null || score.title.isBlank())) score.title = spec.work();
             MusicXmlWriter.write(score, item.groundTruth(), MusicXmlWriter.Options.ENGRAVING);
+            if (spec.scan() != null) {
+                Path pdf = specDir.resolve(spec.scan().pdf());
+                scanInputs(pdf, spec.scan().page(), root);
+                log.accept("  page " + spec.scan().page() + " of " + pdf.getFileName() + ", measures " + spec.first()
+                        + " to " + (spec.first() + spec.measures() - 1) + "; check it by eye");
+                continue;
+            }
             Path png = engrave(item.groundTruth(), root, s, spec.engraver());
             Degrade.Image clean = Degrade.load(png);
             Degrade.savePng(Degrade.scan(clean, degradeSeed(spec, 1)), root.resolve("scan.png"));
@@ -104,8 +124,33 @@ public final class CorpusBuilder {
         return items;
     }
 
-    /** Runs the admission checks on a built item and logs a rejection. */
+    /**
+     * A real page's inputs in {@code root}: page {@code page} (from 1) of {@code pdf} as a one-page
+     * {@code score.pdf}, and as {@code scan.png} at the page's own resolution. A page that renders
+     * blank (an image PDFBox cannot decode, such as some JPEG 2000 scans) is refused.
+     */
+    static void scanInputs(Path pdf, int page, Path root) throws IOException {
+        java.awt.image.BufferedImage img = PdfPages.renderNative(pdf, page);
+        if (blank(img)) throw new IOException("page " + page + " of " + pdf.getFileName() + " renders blank");
+        Files.createDirectories(root);
+        Files.deleteIfExists(root.resolve(FILES.get("pdf")));
+        PdfPages.select(pdf, List.of(page), root.resolve(FILES.get("pdf")));
+        if (!javax.imageio.ImageIO.write(img, "png", root.resolve(FILES.get("scan")).toFile())) {
+            throw new IOException("cannot write " + root.resolve(FILES.get("scan")));
+        }
+    }
+
+    /** Whether a grayscale page has no dark pixel at all (sampled every 4 pixels). */
+    static boolean blank(java.awt.image.BufferedImage img) {
+        for (int y = 0; y < img.getHeight(); y += 4) {
+            for (int x = 0; x < img.getWidth(); x += 4) if ((img.getRGB(x, y) & 0xff) < 128) return false;
+        }
+        return true;
+    }
+
+    /** Runs the admission checks on a built item and logs a rejection (not on a real page). */
     static void admit(Item item, Settings s, Consumer<String> log) throws IOException {
+        if (item.spec().scan() != null) return;
         Path ly = item.spec().engraver().equals("musicxml2ly") ? item.root().resolve("score.ly")
                 : item.root().resolve("ly").resolve("main.ly");
         Admission.Result r = Admission.check(MusicXml.load(item.groundTruth(), "ground-truth"), ly,
@@ -213,7 +258,7 @@ public final class CorpusBuilder {
             if (item.rights() != null) m.put("rights", item.rights());
             m.put("ground_truth", outDir.relativize(item.groundTruth()).toString().replace('\\', '/'));
             Map<String, String> inputs = new LinkedHashMap<>();
-            for (String v : VARIANTS) inputs.put(v, outDir.relativize(item.root().resolve(FILES.get(v))).toString().replace('\\', '/'));
+            for (String v : variants(item.spec())) inputs.put(v, outDir.relativize(item.root().resolve(FILES.get(v))).toString().replace('\\', '/'));
             m.put("inputs", inputs);
             if (item.admission()[0] != null) m.put("admission", item.admission()[0].toMap());
             // The by-eye review is recorded by hand; a rebuild keeps it.

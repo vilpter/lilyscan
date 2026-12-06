@@ -29,6 +29,11 @@ public final class Corpus {
         public Path input(String variant) {
             return root.resolve(FILES.get(variant));
         }
+
+        /** Whether the item has this input (a real printed page has only {@code pdf} and {@code scan}). */
+        public boolean has(String variant) {
+            return java.nio.file.Files.isRegularFile(input(variant));
+        }
     }
 
     /**
