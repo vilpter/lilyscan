@@ -313,6 +313,7 @@ public final class Taxonomy {
         for (Corpus.Item item : items) {
             Score gt = MusicXml.load(item.groundTruth(), "ground-truth");
             for (String v : o.variants()) {
+                if (!item.has(v)) continue;
                 Harness.Cached cached = Harness.cachedEngineOutput(item, v, work, settings, o.prepare());
                 if (cached == null) {
                     skipped.add(item.id() + "/" + v);

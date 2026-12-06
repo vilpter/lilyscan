@@ -1,0 +1,16 @@
+id	pdf_page	printed_page	first	last	how_checked
+mozart-k387	1	2	0	30	counted 7+8+7+8 after the pickup; violin 1 rests in mm. 25-29 and enters f in m. 30, as on the last system
+quilter-come-away-death	2	1	1	8	counted 3+3+2; page ends "breath; I am" (m.8), next page starts "slain by a fair cru-el" (m.9). OpenScore's own page breaks (11, 23) do not follow this edition
+faure-apres-un-reve	1	1	1	11	counted 3+4+4; page ends "so-no-re," (m.11), next page starts "Tu ray-on-" (m.12)
+schubert-mignon	4	1	1	13	page ends "Zur" (m.13)
+schumann-r-saengers-trost	1	2	1	16	page ends "Mond dar-" (m.16)
+schumann-c-ich-stand	2	2	1	17	page ends "zog sich, ein" (m.17); 4 intro measures
+brahms-die-kraenze	1	2	1	17	last system counted 4 measures; page ends "Aug der" (m.17)
+hensel-sehnsucht	9	10	1	17	whole song on the page (final double bar at m.17); two verses printed with labels "1." "2."
+chaminade-alleluia	1	5	0	10	pickup numbered 0; page ends "-me," (m.10), next page starts "Mais voi-ci" (m.11)
+viardot-a-la-fontaine	3	1	1	11	counted 3+4+4; page ends "Fil-let-te" (m.11); HathiTrust scan with margin watermarks
+elgar-the-torch	4	1	1	5	rubato measures run across systems; page ends "but Come!" at a double bar (m.5); red pencil tick on the page
+coleridge-taylor-sea	5	1	1	6	page ends "sail-ing fast?" at a double bar (m.6)
+lehmann-seal-song	9	5	1	10	song No. 2; page ends "kill-er whales Are" (m.10); key E-flat matches the ground truth
+haydn-op9-6	2	3	0	20	counted 2+5+4+5+4 after the pickup; last system: violin 1 m. 17 one note and rests, mm. 18-20 start with a rest, mf in m. 18
+beach-op89	3	3	0	14	printed measure numbers 5 and 10 at system starts; m.14 fermata and double bar, m.15 key change, as in OpenScore; OpenScore page breaks do not follow this edition

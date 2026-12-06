@@ -102,7 +102,7 @@ class AdmissionTest {
         Settings settings = Settings.fromEnv();
         Assumptions.assumeTrue(Compile.lilypondVersion(settings) != null, "LilyPond not found (set LILYPOND_BIN)");
         CorpusSpec.Piece piece = new CorpusSpec.Piece("solo-01", "solo", 100, 8, null, null, 1, "lilyscan",
-                Sources.MUSIC21, null);
+                Sources.MUSIC21, null, null);
         Score truth = Generator.build(piece);
         Path root = dir.resolve("ly");
         Generate.writeProject(truth, root);

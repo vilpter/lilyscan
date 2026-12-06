@@ -339,7 +339,9 @@ public final class Harness {
         ExecutorService pool = Executors.newFixedThreadPool(Math.max(1, jobs));
         try {
             List<Future<ItemResult>> futures = new ArrayList<>();
-            for (Corpus.Item item : items) for (String v : variants) futures.add(pool.submit(() -> evaluateItem(item, v, work, settings, o)));
+            for (Corpus.Item item : items) {
+                for (String v : variants) if (item.has(v)) futures.add(pool.submit(() -> evaluateItem(item, v, work, settings, o)));
+            }
             List<ItemResult> out = new ArrayList<>();
             for (Future<ItemResult> f : futures) out.add(f.get());
             return out;

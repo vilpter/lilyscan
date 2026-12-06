@@ -383,6 +383,12 @@ Three corpora measure every change against ground truth, each built from a commi
   [OpenScore Lieder](https://github.com/OpenScore/Lieder) (songs for voice and piano in German,
   French and English, from where the voice enters) and
   [OpenScore String Quartets](https://github.com/OpenScore/StringQuartets).
+- **Real scans** (`eval/corpus/realscan-batch1.json`): the first printed page of each OpenScore
+  piece, from the IMSLP edition OpenScore transcribed. The ground truth is the OpenScore work
+  cut to the measures printed on that page (`realscan-batch1-pages.tsv`, checked by eye). The
+  scans themselves are not in the repository: download the files listed in
+  `realscan-batch1-sources.tsv` by hand from IMSLP, following its terms, into
+  `eval/corpus/realscan-sources/<id>/`.
 
 Real works are fetched once, at pinned revisions, into `eval/corpus/cache/`:
 
@@ -400,6 +406,13 @@ and rests LilyPond engraved (read back with an event listener) differ from the g
 The result is recorded in the manifest as `admission`, the build lists each rejection, and
 `eval run` skips rejected pieces. A by-eye `review` entry added to the manifest by hand is kept
 when the corpus is rebuilt.
+
+A real-scan piece (`"scan": {"pdf": ..., "page": n}` in the spec, with `first` and `measures`
+naming the measures printed on that page) is not engraved: its inputs are the page itself, as a
+one-page `score.pdf` and as `scan.png` at the scan's own resolution, so it has only the `pdf`
+and `scan` variants, and `eval run` skips the others. The admission checks need an engraving,
+so they do not apply; the page is checked by eye against the ground truth instead. A page that
+renders blank (an image PDFBox cannot decode) is refused.
 
 The seed pieces are the same as the original Python builder's: the random draws reproduce
 Python's exactly, and a test compares every piece note for note with references it made. The
