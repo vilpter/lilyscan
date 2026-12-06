@@ -18,6 +18,10 @@ dependencies {
     // Most scanned PDFs (IMSLP, Internet Archive, HathiTrust) store their pages as JBIG2.
     // PDFBox finds this decoder through ImageIO's service registry at run time.
     runtimeOnly libs.jbig2.imageio
+    // JPEG 2000 pages (HathiTrust scans), which PDFBox's own decoder can fail on, are decoded with
+    // OpenJPEG through Leptonica: the build Audiveris already ships for Tesseract.
+    implementation libs.leptonica
+    runtimeOnly(variantOf(libs.leptonica) { classifier(targetOS) })
     // Stage 1 (page preparation) runs on OpenCV through JavaCPP, the same JavaCPP release
     // Audiveris uses for Tesseract (D10). Natives for the target platform only.
     implementation(libs.opencv) {

@@ -1,5 +1,5 @@
 {
- "description": "Real-scan batch 1: the first printed page of each OpenScore piece in the IMSLP edition OpenScore transcribed (files in realscan-batch1-sources.tsv, downloaded by hand into realscan-sources/, never committed). The ground truth is the OpenScore work cut to the measures printed on that page (realscan-batch1-pages.tsv, checked by eye). mayer-a-major is left out (a manuscript); beach-op89 is a 1994 edition, for local evaluation only. viardot-a-la-fontaine is left out for now: its page is a JPEG 2000 image that PDFBox cannot decode (it renders blank).",
+ "description": "Real-scan batch 1: the first printed page of each OpenScore piece in the IMSLP edition OpenScore transcribed (files in realscan-batch1-sources.tsv, downloaded by hand into realscan-sources/, never committed). The ground truth is the OpenScore work cut to the measures printed on that page (realscan-batch1-pages.tsv, checked by eye). mayer-a-major is left out (a manuscript); beach-op89 is a 1994 edition, for local evaluation only.",
  "pieces": [
   {
    "id": "schubert-mignon",
@@ -97,6 +97,20 @@
    "scan": {
     "pdf": "realscan-sources/chaminade-alleluia/IMSLP154241-PMLP281745-Chaminade_Melodies_4eme_volume_02_Alleluia.pdf",
     "page": 1
+   }
+  },
+  {
+   "id": "viardot-a-la-fontaine",
+   "category": "song",
+   "seed": 0,
+   "measures": 11,
+   "language": "fra",
+   "work": "Viardot,_Pauline/6_Mélodies,_VWV_1133-11371176/1_À_la_Fontaine,_VWV_1133/lc5978033.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/viardot-a-la-fontaine/IMSLP580246-PMLP45740-Viardot_1._Fontaine.pdf",
+    "page": 3
    }
   },
   {
