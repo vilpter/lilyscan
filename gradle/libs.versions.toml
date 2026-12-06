@@ -28,6 +28,8 @@ rsyntaxtextarea = "3.6.0"
 jsvg = "2.2.0"
 # CV / ML (optional, JM5+; coordinates verified before first use)
 bytedeco-opencv = "4.13.0-1.5.13"
+# The Leptonica build Audiveris uses (third_party/audiveris/app/build.gradle).
+bytedeco-leptonica = "1.87.0-1.5.13"
 bytedeco-openblas = "0.3.31-1.5.13"
 onnxruntime = "1.20.0"
 # Tests
@@ -37,6 +39,7 @@ shadow = "9.6.1"
 
 [libraries]
 opencv = { module = "org.bytedeco:opencv", version.ref = "bytedeco-opencv" }
+leptonica = { module = "org.bytedeco:leptonica", version.ref = "bytedeco-leptonica" }
 openblas = { module = "org.bytedeco:openblas", version.ref = "bytedeco-openblas" }
 pdfbox = { module = "org.apache.pdfbox:pdfbox", version.ref = "pdfbox" }
 jbig2-imageio = { module = "org.apache.pdfbox:jbig2-imageio", version.ref = "jbig2-imageio" }

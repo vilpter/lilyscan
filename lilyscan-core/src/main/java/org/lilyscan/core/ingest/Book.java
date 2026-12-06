@@ -195,7 +195,7 @@ public final class Book {
      */
     public static Map<String, Object> renderPdf(Path src, Path dst, int dpi) {
         try (org.apache.pdfbox.pdmodel.PDDocument doc = org.apache.pdfbox.Loader.loadPDF(src.toFile())) {
-            org.apache.pdfbox.rendering.PDFRenderer renderer = new org.apache.pdfbox.rendering.PDFRenderer(doc);
+            org.apache.pdfbox.rendering.PDFRenderer renderer = PdfPages.renderer(doc);
             List<String> kinds = new ArrayList<>();
             List<Gray> pages = new ArrayList<>();
             for (int i = 0; i < doc.getNumberOfPages(); i++) {

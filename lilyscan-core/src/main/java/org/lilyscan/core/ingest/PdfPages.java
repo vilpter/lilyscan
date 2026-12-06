@@ -135,9 +135,53 @@ public final class PdfPages {
         return (int) Math.ceil(points * dpi / 72.0 - 0.001);
     }
 
-    /** ImageIO formats PDFBox needs for these stream filters (the others it decodes itself). */
+    /**
+     * ImageIO formats PDFBox needs for these stream filters (it decodes the others itself, and
+     * {@link #renderer} decodes JPEG 2000 with {@link Jpx}).
+     */
     private static final java.util.Map<COSName, String> IMAGEIO_FILTERS =
-            java.util.Map.of(COSName.JBIG2_DECODE, "JBIG2", COSName.JPX_DECODE, "JPEG2000");
+            java.util.Map.of(COSName.JBIG2_DECODE, "JBIG2");
+
+    /**
+     * A renderer that decodes JPEG 2000 images ({@code JPXDecode} as their only filter) with
+     * {@link Jpx}; every other image is PDFBox's.
+     */
+    public static PDFRenderer renderer(PDDocument doc) {
+        return new PDFRenderer(doc) {
+            @Override
+            protected org.apache.pdfbox.rendering.PageDrawer createPageDrawer(
+                    org.apache.pdfbox.rendering.PageDrawerParameters parameters) throws IOException {
+                return new org.apache.pdfbox.rendering.PageDrawer(parameters) {
+                    @Override
+                    public void drawImage(PDImage pdImage) throws IOException {
+                        BufferedImage img = jpx(pdImage);
+                        if (img == null) {
+                            super.drawImage(pdImage);
+                            return;
+                        }
+                        // As PDFBox draws an image: the unit square, through the current matrix.
+                        java.awt.geom.AffineTransform at = getGraphicsState().getCurrentTransformationMatrix()
+                                .createAffineTransform();
+                        at.scale(1.0 / img.getWidth(), -1.0 / img.getHeight());
+                        at.translate(0, -img.getHeight());
+                        getGraphics().drawImage(img, at, null);
+                    }
+                };
+            }
+        };
+    }
+
+    /** A JPEG 2000 image decoded with {@link Jpx}, or null for any other image (or when it fails). */
+    private static BufferedImage jpx(PDImage pdImage) throws IOException {
+        if (!(pdImage instanceof PDImageXObject x) || x.getSoftMask() != null) return null;
+        COSStream stream = x.getCOSObject();
+        if (!filters(stream).equals(List.of(COSName.JPX_DECODE))) return null;
+        byte[] data;
+        try (java.io.InputStream in = stream.createRawInputStream()) {
+            data = in.readAllBytes();
+        }
+        return Jpx.decode(data);
+    }
 
     /**
      * Fails clearly when a scanned page's images need an ImageIO decoder that is not installed.
@@ -175,7 +219,7 @@ public final class PdfPages {
     public static List<Page> pages(java.nio.file.Path path) throws IOException {
         List<Page> out = new ArrayList<>();
         try (PDDocument doc = org.apache.pdfbox.Loader.loadPDF(path.toFile())) {
-            PDFRenderer renderer = new PDFRenderer(doc);
+            PDFRenderer renderer = renderer(doc);
             for (int i = 0; i < doc.getNumberOfPages(); i++) {
                 String kind = pageKind(doc, i);
                 if (kind.equals("empty")) continue;
@@ -195,7 +239,7 @@ public final class PdfPages {
         try (PDDocument doc = org.apache.pdfbox.Loader.loadPDF(src.toFile())) {
             if (number < 1 || number > doc.getNumberOfPages()) throw new IOException("no page " + number + " in " + src);
             PDPage page = doc.getPage(number - 1);
-            return render(new PDFRenderer(doc), page, number - 1, nativeDpi(page));
+            return render(renderer(doc), page, number - 1, nativeDpi(page));
         }
     }
 
