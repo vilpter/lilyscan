@@ -80,6 +80,52 @@ class BookTest {
         assertEquals(dir.resolve("kept/pages.tif"), kept);
     }
 
+    /** A page the engine would refuse (over 20 MP) is rendered at a lower resolution instead. */
+    @Test
+    void largePdfPageRendersWithinTheEngineLimit() throws Exception {
+        Path pdf = dir.resolve("folio.pdf");
+        try (PDDocument doc = new PDDocument()) {
+            PDPage page = new PDPage(new PDRectangle(13 * 72, 17 * 72)); // 400 DPI: 5200 x 6800
+            doc.addPage(page);
+            try (var cs = new PDPageContentStream(doc, page)) {
+                cs.addRect(72, 72, 500, 2);
+                cs.fill();
+            }
+            doc.save(pdf.toFile());
+        }
+        List<PdfPages.Page> pages = PdfPages.pages(pdf);
+        BufferedImage img = pages.get(0).pixels();
+        assertTrue((long) img.getWidth() * img.getHeight() <= 20_000_000L, img.getWidth() + "x" + img.getHeight());
+        assertEquals(300, pages.get(0).dpi()); // the highest that fits: 3900 x 5100
+        assertEquals(3900, img.getWidth());
+
+        Book book = Book.assemble(List.of(pdf), dir.resolve("prepared"));
+        assertEquals(300, book.pages.get(0).get("rendered_dpi"));
+        Map<String, Object> report = Book.renderPdf(pdf, dir.resolve("rendered.tif"), 400);
+        assertEquals(300, report.get("rendered_dpi"));
+        assertEquals(3900, Book.imagePages(dir.resolve("rendered.tif")).get(0).w());
+    }
+
+    /** A large image is prepared, and kept as uploaded, within the engine limit too. */
+    @Test
+    void largeImageIsScaledDownForTheEngine() throws Exception {
+        Path png = dir.resolve("big.png");
+        BufferedImage img = new BufferedImage(5000, 6000, BufferedImage.TYPE_BYTE_GRAY); // 30 MP
+        var g = img.createGraphics();
+        g.setColor(java.awt.Color.WHITE);
+        g.fillRect(0, 0, 5000, 6000);
+        g.dispose();
+        javax.imageio.ImageIO.write(img, "png", png.toFile());
+        Book book = Book.assemble(List.of(png), dir.resolve("prepared"));
+        for (Path tif : java.util.Arrays.asList(book.prepared, book.uploaded)) {
+            if (tif == null) continue;
+            Book.Gray page = Book.imagePages(tif).get(0);
+            assertTrue((long) page.w() * page.h() <= 20_000_000L, tif + ": " + page.w() + "x" + page.h());
+            assertEquals(1.2, (double) Math.max(page.w(), page.h()) / Math.min(page.w(), page.h()), 1e-3); // turned or not
+        }
+        assertNotNull(book.uploaded); // a blank page has no page edges: it counts as a scan
+    }
+
     @Test
     void withoutPagesOfAPdf() throws Exception {
         Path kept = Book.withoutPages(repro("satb-01.pdf"), List.of(1), dir);

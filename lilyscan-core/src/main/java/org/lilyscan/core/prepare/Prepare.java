@@ -191,6 +191,14 @@ public final class Prepare {
     }
 
     private static Object[] finish(Report report, Np.F gray) {
+        // A page too large for the engine is scaled down to fit (a 600-DPI scan of a big folio).
+        Np.F fitted = EngineLimit.fit(gray);
+        if (fitted != gray) {
+            double s = (double) fitted.w / gray.w;
+            report.rescaled = Py.round(report.rescaled * s, 4);
+            if (report.interline != null) report.interline = Py.round(report.interline * s, 2);
+            gray = fitted;
+        }
         report.outputSize = new int[] {gray.w, gray.h};
         return new Object[] {gray, report};
     }

@@ -33,3 +33,8 @@ dependencies {
     testFixturesApi libs.jackson.databind
 }
 
+
+// Stage 1 tests prepare a page just over the engine's 20 MP limit (float images, several copies).
+tasks.named('test') {
+    maxHeapSize = '2g'
+}

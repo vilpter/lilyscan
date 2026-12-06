@@ -23,7 +23,8 @@ misreads is reported and fixed upstream where possible (see
   first: the page is found and seen head-on, uneven light is evened out, sideways or
   upside-down pages are turned upright, and curled or skewed staff lines are made straight.
   A scan is also read as uploaded, and Lilyscan keeps whichever result it expects to be
-  better.
+  better. A page larger than Audiveris accepts (20 megapixels, such as a 600-DPI scan of a
+  large folio) is scaled down to fit rather than refused.
 - **Repairs the engine's common mistakes** and says so: parts split between systems,
   key signatures misread on one system or in one part, tenor clefs read without their 8,
   missed triplets, dots and rests, multi-measure rests, page text or chord names read as

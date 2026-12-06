@@ -13,8 +13,8 @@ import java.util.Map;
 import java.util.Set;
 import org.bytedeco.opencv.opencv_core.Mat;
 import org.bytedeco.opencv.opencv_core.MatVector;
+import org.lilyscan.core.prepare.EngineLimit;
 import org.lilyscan.core.prepare.Prepare;
-import org.lilyscan.core.runtime.Config;
 import static org.bytedeco.opencv.global.opencv_core.CV_8U;
 import static org.bytedeco.opencv.global.opencv_imgcodecs.IMREAD_GRAYSCALE;
 import static org.bytedeco.opencv.global.opencv_imgcodecs.imread;
@@ -24,7 +24,8 @@ import static org.bytedeco.opencv.global.opencv_imgcodecs.imwritemulti;
 /**
  * Stages 0 and 1 (port of {@code lilyscan/ingest/book.py}): all of a job's pages, in order, as
  * one multi-page TIFF for the engine. Born-digital PDF pages are rendered at 400 DPI; scanned
- * PDF pages, photos and image scans go through Stage 1 ({@link Prepare}).
+ * PDF pages, photos and image scans go through Stage 1 ({@link Prepare}). No page is larger
+ * than the engine reads ({@link EngineLimit}).
  *
  * <ul>
  *   <li>{@code pages.tif}: the pages as prepared;
@@ -84,6 +85,16 @@ public final class Book {
             return img;
         }
 
+        /** This page scaled down to fit the engine ({@link EngineLimit}), or itself when it fits. */
+        Gray fit() {
+            int[] size = EngineLimit.size(w, h);
+            if (size == null) return this;
+            Mat out = new Mat();
+            org.bytedeco.opencv.global.opencv_imgproc.resize(mat(), out, new org.bytedeco.opencv.opencv_core.Size(size[0], size[1]),
+                    0, 0, org.bytedeco.opencv.global.opencv_imgproc.INTER_AREA);
+            return of(out);
+        }
+
         /** {@code np.rot90(pixels, k)}. */
         Gray rot90(int k) {
             k = ((k % 4) + 4) % 4;
@@ -124,7 +135,7 @@ public final class Book {
         if (!imwritemulti(dst.toString(), mats)) throw new IOException("cannot write " + dst);
     }
 
-    private record Kinded(String kind, Gray pixels) {}
+    private record Kinded(String kind, Gray pixels, int dpi) {}
 
     /** Prepares every page of {@code inputs} (in order) into {@code outDir}. */
     public static Book assemble(List<Path> inputs, Path outDir) {
@@ -136,9 +147,9 @@ public final class Book {
             List<Kinded> pages = new ArrayList<>();
             try {
                 if (suffix.equals(".pdf")) {
-                    for (PdfPages.Page p : PdfPages.pages(path)) pages.add(new Kinded(p.kind(), Gray.of(p.pixels())));
+                    for (PdfPages.Page p : PdfPages.pages(path)) pages.add(new Kinded(p.kind(), Gray.of(p.pixels()), p.dpi()));
                 } else if (IMAGE_SUFFIXES.contains(suffix)) {
-                    for (Gray g : imagePages(path)) pages.add(new Kinded("image", g));
+                    for (Gray g : imagePages(path)) pages.add(new Kinded("image", g, 0));
                 } else {
                     throw new IOException("unsupported input " + path.getFileName());
                 }
@@ -158,7 +169,7 @@ public final class Book {
                 entry.put("kind", k.kind());
                 if (k.kind().equals("vector")) {
                     entry.put("born_digital", true);
-                    entry.put("rendered_dpi", Config.PDF_RENDER_DPI);
+                    entry.put("rendered_dpi", k.dpi());
                     entry.put("passed", true);
                     prepared.add(k.pixels());
                     uploaded.add(k.pixels());
@@ -167,7 +178,7 @@ public final class Book {
                     prepared.add(Gray.of(r.image()));
                     // Audiveris cannot read a page lying on its side, as uploaded or not.
                     int turns = Math.floorMod((int) Math.rint(r.report().rotated / 90), 4);
-                    uploaded.add(k.pixels().rot90(turns));
+                    uploaded.add(k.pixels().fit().rot90(turns));
                     entry.putAll(r.report().toMap());
                 }
                 book.pages.add(entry);
@@ -189,7 +200,8 @@ public final class Book {
     }
 
     /**
-     * Every page of a PDF rendered (grayscale, at {@code dpi}) into the multi-page TIFF
+     * Every page of a PDF rendered (grayscale, at {@code dpi}, or lower for a page too large for
+     * the engine) into the multi-page TIFF
      * {@code dst}, and the page kinds (port of {@code lilyscan/ingest/pdf.py}'s
      * {@code render_pdf}); returns the {@code PdfReport} as a map.
      */
@@ -198,9 +210,12 @@ public final class Book {
             org.apache.pdfbox.rendering.PDFRenderer renderer = PdfPages.renderer(doc);
             List<String> kinds = new ArrayList<>();
             List<Gray> pages = new ArrayList<>();
+            int rendered = dpi;
             for (int i = 0; i < doc.getNumberOfPages(); i++) {
                 kinds.add(PdfPages.pageKind(doc, i));
-                pages.add(Gray.of(PdfPages.render(renderer, doc.getPage(i), i, dpi)));
+                int d = PdfPages.engineDpi(doc.getPage(i), dpi);
+                rendered = Math.min(rendered, d);
+                pages.add(Gray.of(PdfPages.render(renderer, doc.getPage(i), i, d)));
             }
             Files.createDirectories(dst.getParent());
             if (pages.isEmpty()) throw new IOException("cannot write " + dst);
@@ -210,7 +225,7 @@ public final class Book {
             report.put("source", src.getFileName().toString());
             report.put("pages", kinds.size());
             report.put("kinds", kinds);
-            report.put("rendered_dpi", dpi);
+            report.put("rendered_dpi", rendered);
             report.put("born_digital", bornDigital);
             report.put("passed", true);
             return report;

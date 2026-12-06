@@ -20,6 +20,7 @@ import org.apache.pdfbox.pdmodel.graphics.image.PDImageXObject;
 import org.apache.pdfbox.rendering.PDFRenderer;
 import org.apache.pdfbox.text.PDFTextStripper;
 import org.apache.pdfbox.util.Matrix;
+import org.lilyscan.core.prepare.EngineLimit;
 import org.lilyscan.core.runtime.Config;
 
 /**
@@ -31,8 +32,8 @@ import org.lilyscan.core.runtime.Config;
 public final class PdfPages {
     private PdfPages() {}
 
-    /** One page: {@code vector}, {@code raster} (a scanned image) or {@code empty}. */
-    public record Page(String kind, BufferedImage pixels) {}
+    /** One page: {@code vector}, {@code raster} (a scanned image) or {@code empty}, rendered at {@code dpi}. */
+    public record Page(String kind, BufferedImage pixels, int dpi) {}
 
     /** The images a page draws and whether it paints any path. */
     private static final class Survey extends PDFGraphicsStreamEngine {
@@ -131,6 +132,17 @@ public final class PdfPages {
         return img;
     }
 
+    /**
+     * The highest resolution up to {@code dpi} at which the page fits the engine's size limit
+     * ({@link EngineLimit}); {@code dpi} itself for any ordinary page.
+     */
+    public static int engineDpi(PDPage page, int dpi) {
+        PDRectangle box = page.getCropBox();
+        int d = dpi;
+        while (d > 1 && !EngineLimit.fits(pixels(box.getWidth(), d), pixels(box.getHeight(), d))) d--;
+        return d;
+    }
+
     private static int pixels(double points, int dpi) {
         return (int) Math.ceil(points * dpi / 72.0 - 0.001);
     }
@@ -215,7 +227,10 @@ public final class PdfPages {
         return out;
     }
 
-    /** Every non-empty page, grayscale: born-digital pages at 400 DPI, scans at their own. */
+    /**
+     * Every non-empty page, grayscale: born-digital pages at 400 DPI, scans at their own, either
+     * lower when the page would be too large for the engine ({@link #engineDpi}).
+     */
     public static List<Page> pages(java.nio.file.Path path) throws IOException {
         List<Page> out = new ArrayList<>();
         try (PDDocument doc = org.apache.pdfbox.Loader.loadPDF(path.toFile())) {
@@ -224,8 +239,8 @@ public final class PdfPages {
                 String kind = pageKind(doc, i);
                 if (kind.equals("empty")) continue;
                 if (kind.equals("raster")) requireDecoders(doc.getPage(i), path, i);
-                int dpi = kind.equals("raster") ? nativeDpi(doc.getPage(i)) : Config.PDF_RENDER_DPI;
-                out.add(new Page(kind, render(renderer, doc.getPage(i), i, dpi)));
+                int dpi = engineDpi(doc.getPage(i), kind.equals("raster") ? nativeDpi(doc.getPage(i)) : Config.PDF_RENDER_DPI);
+                out.add(new Page(kind, render(renderer, doc.getPage(i), i, dpi), dpi));
             }
         }
         return out;

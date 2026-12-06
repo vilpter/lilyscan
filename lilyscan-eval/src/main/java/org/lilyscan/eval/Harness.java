@@ -33,6 +33,7 @@ import org.lilyscan.core.lilypond.Compile;
 import org.lilyscan.core.omr.Geometry;
 import org.lilyscan.core.omr.OmrBook;
 import org.lilyscan.core.omr.OmrException;
+import org.lilyscan.core.prepare.EngineLimit;
 import org.lilyscan.core.prepare.Prepare;
 import org.lilyscan.core.repair.Confidence;
 import org.lilyscan.core.repair.Repair;
@@ -161,7 +162,10 @@ public final class Harness {
         if (cached) {
             summary = MAPPER.readValue(summaryPath.toFile(), LinkedHashMap.class);
         } else {
-            Path source = prepared ? preparedSource(outDir, variant) : item.input(variant);
+            // Unprepared, an image is still scaled down to the engine's size limit, as a job's
+            // uploaded pages are.
+            Path source = prepared ? preparedSource(outDir, variant)
+                    : variant.equals("pdf") ? item.input(variant) : EngineLimit.fitImage(item.input(variant), outDir);
             AudiverisRun run = AudiverisRunner.run(List.of(source), outDir, null, null, settings, null, null);
             summary = new LinkedHashMap<>();
             summary.put("ok", run.ok());
@@ -227,7 +231,9 @@ public final class Harness {
     /** The image the engine read for a variant, or null when it read a PDF itself. */
     public static Path engineImage(Corpus.Item item, String variant, Path dir, boolean prepare) {
         if (prepare && PREPARED_VARIANTS.contains(variant)) return preparedSource(dir, variant);
-        return variant.equals("pdf") ? null : item.input(variant);
+        if (variant.equals("pdf")) return null;
+        Path fitted = EngineLimit.fittedPath(item.input(variant), dir);
+        return Files.isRegularFile(fitted) ? fitted : item.input(variant);
     }
 
     static Path firstOmrIn(Path dir) throws IOException {
