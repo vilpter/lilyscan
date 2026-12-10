@@ -1,0 +1,509 @@
+{
+ "description": "Real-scan batch 2: one printed page of each of 34 OpenScore pieces in the IMSLP edition OpenScore transcribed (a seeded, stratified sample: realscan-batch2-candidates.tsv; files in realscan-batch2-sources.tsv, downloaded by hand into realscan-sources/, never committed). The page is the piece's first page, except arne-hush-to (its first page also holds the end of another glee). The ground truth is the OpenScore work cut to the measures printed on that page (realscan-batch2-pages.tsv, checked by eye). Each piece's dev/test split was drawn before any download (seed 20261207); test pieces are frozen for go/no-go decisions. Exception: warlock-along-stream was moved from test to dev on 2026-12-09 by the owner's decision, after its PDF run failed in the engine (rs2-1206), so the failure can be investigated; the split is now dev 22 / test 12. arriaga-1-d is left out (the cited file is the first violin part only). tosti-sogno, glazunov-1-1, dvorak-14-105 and faltis-unklarheit are later editions: local evaluation only.",
+ "pieces": [
+  {
+   "id": "horrocks-bird-and",
+   "category": "song",
+   "seed": 0,
+   "measures": 10,
+   "language": "eng",
+   "work": "Horrocks,_Amy_Elsie/_/The_Bird_and_the_Rose/lc6636096.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/horrocks-bird-and/IMSLP237206-PMLP384375-HorrocksBirdandRosenlamus-an21288672-p.pdf",
+    "page": 3
+   },
+   "split": "dev"
+  },
+  {
+   "id": "somervell-loveliest-of",
+   "category": "song",
+   "seed": 0,
+   "measures": 10,
+   "language": "eng",
+   "work": "Somervell,_Arthur/A_Shropshire_Lad/01_Loveliest_of_Trees,_the_Cherry_now/lc6210838.mxl",
+   "first": 0,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/somervell-loveliest-of/IMSLP529227-PMLP181824-ASomervell_A_Shropshire_Lad.pdf",
+    "page": 4
+   },
+   "split": "dev"
+  },
+  {
+   "id": "gurney-under-greenwood",
+   "category": "song",
+   "seed": 0,
+   "measures": 13,
+   "language": "eng",
+   "work": "Gurney,_Ivor/5_Elizabethan_Songs/3_Under_the_Greenwood_Tree/lc6157283.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/gurney-under-greenwood/IMSLP281985-PMLP182421-Gurney.pdf",
+    "page": 11
+   },
+   "split": "test"
+  },
+  {
+   "id": "warlock-along-stream",
+   "category": "song",
+   "seed": 0,
+   "measures": 7,
+   "language": "eng",
+   "work": "Warlock,_Peter/Saudades/1_Along_the_Stream/lc6232420.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/warlock-along-stream/IMSLP476180-PMLP772780-Warlock_-_Saudades_(song_cycle).pdf",
+    "page": 2
+   },
+   "split": "dev"
+  },
+  {
+   "id": "bantock-celestial-weaver",
+   "category": "song",
+   "seed": 0,
+   "measures": 10,
+   "language": "eng",
+   "work": "Bantock,_Granville/5_Songs_from_the_Chinese_Poets,_1st_Series/4_The_Celestial_Weaver/lc6211559.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/bantock-celestial-weaver/IMSLP236270-SIBLEY1802.21990.0e6a-39087012066249score.pdf",
+    "page": 29
+   },
+   "split": "dev"
+  },
+  {
+   "id": "burleigh-worth-while",
+   "category": "song",
+   "seed": 0,
+   "measures": 15,
+   "language": "eng",
+   "work": "Burleigh,_Harry_Thacker/5_Songs_of_Laurence_Hope/1_Worth_While/lc6518082.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/burleigh-worth-while/IMSLP238246-SIBLEY1802.22256.fe75-39087012077337score.pdf",
+    "page": 9
+   },
+   "split": "dev"
+  },
+  {
+   "id": "lehmann-wisdom-and",
+   "category": "song",
+   "seed": 0,
+   "measures": 9,
+   "language": "eng",
+   "work": "Lehmann,_Amelia/_/Wisdom_and_Love/lc6645396.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/lehmann-wisdom-and/IMSLP285360-SIBLEY1802.15832.b70c-39087014367694wisdom.pdf",
+    "page": 3
+   },
+   "split": "test"
+  },
+  {
+   "id": "white-let-us",
+   "category": "song",
+   "seed": 0,
+   "measures": 17,
+   "language": "eng",
+   "work": "White,_Maude_Valérie/3_Little_Songs/3_Let_Us_Forget/lc6202660.mxl",
+   "first": 0,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/white-let-us/IMSLP629930-PMLP183323-MVWhite_3_Little_Songs_mediumvoice.pdf",
+    "page": 8
+   },
+   "split": "dev"
+  },
+  {
+   "id": "kralik-himmelschlussel",
+   "category": "song",
+   "seed": 0,
+   "measures": 14,
+   "language": "deu",
+   "work": "Kralik,_Mathilde/Blumenlieder/2_Himmelschlüssel/lc6165185.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/kralik-himmelschlussel/IMSLP621212-PMLP997911-MvKralik_Blumenlieder.pdf",
+    "page": 4
+   },
+   "split": "dev"
+  },
+  {
+   "id": "mendelssohn-ich-wollt",
+   "category": "song",
+   "seed": 0,
+   "measures": 12,
+   "language": "deu",
+   "work": "Mendelssohn,_Felix/6_Duets,_Op.63/1_Ich_wollt’,_meine_Lieb’_ergösse_sich,_MWV_J_5/lc7074684.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/mendelssohn-ich-wollt/IMSLP41097-PMLP89103-Mendelssohn,_Felix,_Op.63._No.1.pdf",
+    "page": 1
+   },
+   "split": "dev"
+  },
+  {
+   "id": "schoenberg-schone-beet",
+   "category": "song",
+   "seed": 0,
+   "measures": 10,
+   "language": "deu",
+   "work": "Schoenberg,_Arnold/Das_Buch_der_hängenden_Gärten,_Op.15/10_Das_schöne_Beet_betracht_ich_mir_im_Harren/lc30509480.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/schoenberg-schone-beet/IMSLP23662-PMLP12605-Schoenberg_-_Das_Buch_der_hängenden_Gärten,_Op._15_(voice_and_piano).pdf",
+    "page": 20
+   },
+   "split": "test"
+  },
+  {
+   "id": "kinkel-liebesmacht",
+   "category": "song",
+   "seed": 0,
+   "measures": 18,
+   "language": "deu",
+   "work": "Kinkel,_Johanna/6_Lieder,_Op.19/3_Liebesmacht/lc5988388.mxl",
+   "first": 0,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/kinkel-liebesmacht/IMSLP171873-PMLP304073-JKinkelOpus19BSB.pdf",
+    "page": 5
+   },
+   "split": "test"
+  },
+  {
+   "id": "cornelius-den-traum",
+   "category": "song",
+   "seed": 0,
+   "measures": 28,
+   "language": "deu",
+   "work": "Cornelius,_Peter/Trauer_und_Trost,_Op.3/4_An_den_Traum/lc5043569.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/cornelius-den-traum/IMSLP80679-PMLP54627-Cornelius_Trauer_und_Trost_Op3.pdf",
+    "page": 6
+   },
+   "split": "dev"
+  },
+  {
+   "id": "faltis-unklarheit",
+   "category": "song",
+   "seed": 0,
+   "measures": 11,
+   "language": "deu",
+   "work": "Faltis,_Evelyn/Lieder_fernen_Gedenkens,_Op._posth/1_Unklarheit/lc6595529.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/faltis-unklarheit/IMSLP86859-PMLP177671-Faltis,_Evelyn,_Lieder_fernen_Gedenkens,_Op._Posth..pdf",
+    "page": 1
+   },
+   "split": "dev"
+  },
+  {
+   "id": "faisst-hast-nicht",
+   "category": "song",
+   "seed": 0,
+   "measures": 12,
+   "language": "deu",
+   "work": "Faisst,_Clara_Mathilda/5_Lieder,_Op.6/2_Hast_nicht_ein_einzig_Mal_zurückgeschaut/lc6259568.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/faisst-hast-nicht/IMSLP621831-PMLP998889-CFaisst_5_Lieder,_Op.6_No.2.pdf",
+    "page": 2
+   },
+   "split": "test"
+  },
+  {
+   "id": "zemlinsky-liebe-schwalbe",
+   "category": "song",
+   "seed": 0,
+   "measures": 10,
+   "language": "deu",
+   "work": "Zemlinsky,_Alexander_von/Walzer-Gesänge,_Op.6/1_Liebe_Schwalbe/lc30893834.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/zemlinsky-liebe-schwalbe/IMSLP02082-Zemlinsky_op_06.pdf",
+    "page": 1
+   },
+   "split": "dev"
+  },
+  {
+   "id": "holmes-hymne-au",
+   "category": "song",
+   "seed": 0,
+   "measures": 21,
+   "language": "fra",
+   "work": "Holmès,_Augusta_Mary_Anne/20_Mélodies/13_Hymne_au_Soleil/lc5986599.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/holmes-hymne-au/IMSLP295514-SIBLEY1802.21501.da88-39087012010577vingt.pdf",
+    "page": 82
+   },
+   "split": "test"
+  },
+  {
+   "id": "bizet-pastorale",
+   "category": "song",
+   "seed": 0,
+   "measures": 14,
+   "language": "fra",
+   "work": "Bizet,_Georges/20_Mélodies,_Op.21/09_Pastorale/lc6898041.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/bizet-pastorale/IMSLP342985-SIBLEY1802.20465.127e-39087017846314score.pdf",
+    "page": 55
+   },
+   "split": "dev"
+  },
+  {
+   "id": "satie-grenouille-americaine",
+   "category": "song",
+   "seed": 0,
+   "measures": 12,
+   "language": "fra",
+   "work": "Satie,_Erik/Ludions/3_La_grenouille_américaine/lc6994157.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/satie-grenouille-americaine/IMSLP16888-Satie_-_Ludions_(voice_and_piano).pdf",
+    "page": 5
+   },
+   "split": "dev"
+  },
+  {
+   "id": "chausson-serre-chaude",
+   "category": "song",
+   "seed": 0,
+   "measures": 8,
+   "language": "fra",
+   "work": "Chausson,_Ernest/Serres_chaudes,_Op.24/1_Serre_chaude/lc5057840.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/chausson-serre-chaude/IMSLP26882-PMLP59617-Chausson_-_Serres_chaude,_Op._24_(voice_and_piano).pdf",
+    "page": 1
+   },
+   "split": "dev"
+  },
+  {
+   "id": "grandval-sacrifice",
+   "category": "song",
+   "seed": 0,
+   "measures": 12,
+   "language": "fra",
+   "work": "Grandval,_Clémence_de/_/Sacrifice/lc6626922.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/grandval-sacrifice/IMSLP243472-PMLP394399-GrandvalSacri.pdf",
+    "page": 2
+   },
+   "split": "test"
+  },
+  {
+   "id": "tosti-sogno",
+   "category": "song",
+   "seed": 0,
+   "measures": 8,
+   "language": "ita",
+   "work": "Tosti,_Francesco_Paolo/_/Sogno/lc29748842.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/tosti-sogno/IMSLP130362-PMLP253780-sogno.pdf",
+    "page": 1
+   },
+   "split": "dev"
+  },
+  {
+   "id": "gonzaga-manha-de",
+   "category": "song",
+   "seed": 0,
+   "measures": 29,
+   "language": "por",
+   "work": "Gonzaga,_Chiquinha/_/Manhã_de_amor/lc6611657.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/gonzaga-manha-de/IMSLP606057-PMLP974993-Manhã_de_amor.pdf",
+    "page": 1
+   },
+   "split": "test"
+  },
+  {
+   "id": "rossini-linvito",
+   "category": "song",
+   "seed": 0,
+   "measures": 13,
+   "language": "ita",
+   "work": "Rossini,_Gioachino/Soirées_musicales/5_L’invito/lc30064748.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/rossini-linvito/IMSLP655830-PMLP217134-rossini_soirees_musicales_8_ariette_complete_ricordi_2413.pdf",
+    "page": 24
+   },
+   "split": "dev"
+  },
+  {
+   "id": "stanford-ask-me",
+   "category": "choral",
+   "seed": 0,
+   "measures": 16,
+   "language": "eng",
+   "work": "Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/9_Ask_me_no_more/lc6794671.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/stanford-ask-me/IMSLP225685-SIBLEY1802.17353.d42f-39087012877447score.pdf",
+    "page": 50
+   },
+   "split": "test"
+  },
+  {
+   "id": "parratt-with-wisdom",
+   "category": "choral",
+   "seed": 0,
+   "measures": 10,
+   "language": "eng",
+   "work": "Parratt,_Walter/Choral_Songs_in_Honour_of_Her_Majesty_Queen_Victoria/01_With_wisdom,_goodness,_grace/lc6679725.mxl",
+   "first": 0,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/parratt-with-wisdom/IMSLP585417-PMLP941711-Choral_Songs_by_Various_Writers_&_Composers_in_Honour_of_Her_Majesty_Queen_Victoria.pdf",
+    "page": 6
+   },
+   "split": "test"
+  },
+  {
+   "id": "arne-hush-to",
+   "category": "choral",
+   "seed": 0,
+   "measures": 25,
+   "language": "eng",
+   "work": "Arne,_Thomas/_/Hush_to_Peace/lc8871933.mxl",
+   "first": 13,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/arne-hush-to/IMSLP154929-PMLP282648-HushToPeace.pdf",
+    "page": 3
+   },
+   "split": "dev"
+  },
+  {
+   "id": "davies-old-cradle",
+   "category": "choral",
+   "seed": 0,
+   "measures": 7,
+   "language": "eng",
+   "work": "Davies,_Walford/8_New_Nursery_Rhymes,_Op.23/7_An_old_Cradle_Song/lc6218740.mxl",
+   "first": 1,
+   "source": "openscore-lieder",
+   "scan": {
+    "pdf": "realscan-sources/davies-old-cradle/IMSLP333826-SIBLEY1802.25492.d5b7-39087012875821score.pdf",
+    "page": 22
+   },
+   "split": "dev"
+  },
+  {
+   "id": "dvorak-14-105",
+   "category": "quartet",
+   "seed": 0,
+   "measures": 19,
+   "work": "Dvořák,_Antonín/String_Quartet_No.14,_Op.105/sq23996920.mxl",
+   "first": 1,
+   "source": "openscore-quartets",
+   "scan": {
+    "pdf": "realscan-sources/dvorak-14-105/IMSLP54456-PMLP83833-Dvorak_Aflat.pdf",
+    "page": 1
+   },
+   "split": "dev"
+  },
+  {
+   "id": "glazunov-1-1",
+   "category": "quartet",
+   "seed": 0,
+   "measures": 18,
+   "work": "Glazunov,_Alexander/String_Quartet_No.1,_Op.1/sq7358579.mxl",
+   "first": 1,
+   "source": "openscore-quartets",
+   "scan": {
+    "pdf": "realscan-sources/glazunov-1-1/IMSLP65357-PMLP132920-Glazunov_-_String_Quartet_No._1,_Op._1_(score).pdf",
+    "page": 2
+   },
+   "split": "dev"
+  },
+  {
+   "id": "busoni-1-19",
+   "category": "quartet",
+   "seed": 0,
+   "measures": 18,
+   "work": "Busoni,_Ferruccio/String_Quartet_No.1,_Op.19,_BV_208/sq11154985.mxl",
+   "first": 1,
+   "source": "openscore-quartets",
+   "scan": {
+    "pdf": "realscan-sources/busoni-1-19/IMSLP33482-SIBLEY1802.6194.15851.8526-39087009294515.pdf",
+    "page": 5
+   },
+   "split": "dev"
+  },
+  {
+   "id": "beethoven-grosse-fuge",
+   "category": "quartet",
+   "seed": 0,
+   "measures": 32,
+   "work": "Beethoven,_Ludwig_van/Grosse_Fuge_in_B-flat_major,_Op.133/sq10502527.mxl",
+   "first": 1,
+   "source": "openscore-quartets",
+   "scan": {
+    "pdf": "realscan-sources/beethoven-grosse-fuge/IMSLP04771-Beethoven_-_Grosse_Fuge_Dover.pdf",
+    "page": 1
+   },
+   "split": "dev"
+  },
+  {
+   "id": "dittersdorf-g-kr",
+   "category": "quartet",
+   "seed": 0,
+   "measures": 25,
+   "work": "Dittersdorf,_Carl_Ditters_von/String_Quartet_in_G_major,_Kr.193/sq35678303.mxl",
+   "first": 0,
+   "source": "openscore-quartets",
+   "scan": {
+    "pdf": "realscan-sources/dittersdorf-g-kr/IMSLP06724-Dittersdorf_String_Quartet_No.3_in_G_major.pdf",
+    "page": 1
+   },
+   "split": "test"
+  },
+  {
+   "id": "indy-1-35",
+   "category": "quartet",
+   "seed": 0,
+   "measures": 21,
+   "work": "Indy,_Vincent_d’/String_Quartet_No.1,_Op.35/sq7354505.mxl",
+   "first": 1,
+   "source": "openscore-quartets",
+   "scan": {
+    "pdf": "realscan-sources/indy-1-35/IMSLP17471-D'Indy_-_String_Quartet_No._1,_Op._35_(score).pdf",
+    "page": 1
+   },
+   "split": "test"
+  }
+ ]
+}
