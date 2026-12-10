@@ -415,6 +415,15 @@ and `scan` variants, and `eval run` skips the others. The admission checks need 
 so they do not apply; the page is checked by eye against the ground truth instead. A page that
 renders blank (an image PDFBox cannot decode) is refused.
 
+A piece can also take its ground truth from a MusicXML file on your own machine rather than from
+a published collection: `"source": "local"`, with `file` naming the file relative to the spec and
+`work` giving its title. This is for ground truth made for the evaluation that is not published
+anywhere, such as printed pages transcribed by hand (usually as real-scan pieces); such files,
+and a spec that uses them, can stay outside the repository. Nothing is fetched and there is no
+revision to pin, so the manifest records the file's path and SHA-256: a corrected transcription
+shows as a new digest. The work's rights are what its `<rights>` element states, `unstated`
+otherwise.
+
 The seed pieces are the same as the original Python builder's: the random draws reproduce
 Python's exactly, and a test compares every piece note for note with references it made. The
 simulated scans and photos use Java's own random numbers, so they differ from Python's in

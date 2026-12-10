@@ -31,6 +31,10 @@ import org.lilyscan.core.ir.MusicXml;
  *   <li>{@code openscore-lieder}: OpenScore Lieder, 19th-century songs for voice and piano
  *       (German, French, English), CC0.
  *   <li>{@code openscore-quartets}: OpenScore String Quartets, CC0.
+ *   <li>{@code local}: a MusicXML file on this machine, named relative to the spec, for ground
+ *       truth that is not published anywhere: a page transcribed by hand, say. Nothing is fetched
+ *       and there is no revision to pin, so the manifest records the file and its SHA-256 instead.
+ *       Its rights are only what the file's {@code <rights>} say.
  * </ul>
  */
 public final class Sources {
@@ -39,7 +43,8 @@ public final class Sources {
     public static final String MUSIC21 = "music21";
     public static final String LIEDER = "openscore-lieder";
     public static final String QUARTETS = "openscore-quartets";
-    public static final Set<String> KNOWN = Set.of(MUSIC21, LIEDER, QUARTETS);
+    public static final String LOCAL = "local";
+    public static final Set<String> KNOWN = Set.of(MUSIC21, LIEDER, QUARTETS, LOCAL);
 
     /**
      * A source: its files' base URL at a pinned revision, and what its scores may be used under.
@@ -63,12 +68,35 @@ public final class Sources {
                     "CC0 1.0 (OpenScore Lieder)"),
             QUARTETS, new Source(QUARTETS, "https://raw.githubusercontent.com/OpenScore/StringQuartets/"
                     + "2614b0b2958dd1ce3f52e172a43e5f4d0e29570f/scores/", "2614b0b2958dd1ce3f52e172a43e5f4d0e29570f",
-                    "CC0 1.0 (OpenScore String Quartets)"));
+                    "CC0 1.0 (OpenScore String Quartets)"),
+            LOCAL, new Source(LOCAL, null, null, null));
 
     public static Source source(String name) {
         Source s = SOURCES.get(name);
         if (s == null) throw new IllegalArgumentException("unknown source '" + name + "'");
         return s;
+    }
+
+    /**
+     * The work's file: for {@code local}, {@code file} in {@code specDir} (the spec's folder),
+     * which must exist; for the other sources, its copy in {@code cache} ({@link #fetch}).
+     */
+    public static Path locate(String sourceName, String file, Path specDir, Path cache) {
+        if (!sourceName.equals(LOCAL)) return fetch(sourceName, file, cache);
+        Path path = specDir.resolve(file);
+        if (!Files.isRegularFile(path)) {
+            throw new UncheckedIOException(new java.io.FileNotFoundException("no local work file " + path));
+        }
+        return path;
+    }
+
+    /** The SHA-256 of a file, in hex: how the manifest pins a {@code local} work. */
+    public static String digest(Path file) {
+        try {
+            return sha256(file);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     /**
@@ -78,6 +106,7 @@ public final class Sources {
      */
     public static Path fetch(String sourceName, String file, Path cache) {
         Source s = source(sourceName);
+        if (s.baseUrl() == null) throw new IllegalArgumentException("source '" + sourceName + "' is not fetched");
         String path = file.contains(".") && file.matches(".*\\.(mxl|xml|musicxml)$") ? file : file + ".mxl";
         // Cached under a hash of the path: works' paths carry non-ASCII names (Gesänge, „…“),
         // which the file system can only take under a UTF-8 locale.
