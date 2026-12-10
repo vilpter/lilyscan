@@ -26,13 +26,14 @@ sopranoMusic = {
 }
 
 sopranoVerseOne = \lyricmode {
-  Ag -- nus De -- i qui
+  \set ignoreMelismata = ##t
+  Ag -- nus De -- i _ qui
   tol -- lis pec -- ca -- ta
   mun -- di mi -- se -- re -- re no -- bis
-  Ag -- nus De -- i qui tol -- lis pec --
+  _ Ag -- nus De -- i qui tol -- lis pec --
   ca -- ta mun -- di mi -- se -- re --
   re no -- bis Ag --
-  nus De -- i qui
+  nus De -- i _ qui
   tol -- lis pec -- ca -- ta
 }
 
@@ -56,14 +57,15 @@ altoMusic = {
 }
 
 altoVerseOne = \lyricmode {
+  \set ignoreMelismata = ##t
   Ag -- nus De -- i qui tol --
   lis pec -- ca -- ta mun --
-  di mi -- se -- re -- re no -- bis
+  di mi -- _ se -- re -- re no -- bis
   Ag -- nus De -- i qui tol -- lis pec -- ca --
   ta mun -- di mi -- se -- re -- re
   no -- bis Ag -- nus
   De -- i qui tol -- lis
-  pec -- ca -- ta
+  pec -- _ _ ca -- ta
 }
 
 tenorMusic = {
@@ -86,12 +88,13 @@ tenorMusic = {
 }
 
 tenorVerseOne = \lyricmode {
-  Ag -- nus De -- i qui
+  \set ignoreMelismata = ##t
+  Ag -- nus _ De -- i qui
   tol -- lis pec -- ca -- ta
   mun -- di mi -- se -- re -- re no -- bis
-  Ag -- nus De -- i qui tol -- lis pec --
+  Ag -- nus De -- i _ qui tol -- lis pec --
   ca -- ta mun -- di mi -- se -- re --
-  re no -- bis
+  re no -- _ bis
   Ag -- nus De -- i qui
   tol -- lis pec -- ca -- ta
 }
@@ -116,10 +119,11 @@ bassMusic = {
 }
 
 bassVerseOne = \lyricmode {
+  \set ignoreMelismata = ##t
   Ag -- nus De -- i qui tol --
-  lis pec -- ca -- ta
+  lis pec -- ca -- _ ta
   mun -- di mi -- se -- re -- re no -- bis
-  Ag -- nus De -- i qui tol -- lis pec --
+  Ag -- nus De -- i qui tol -- lis _ pec --
   ca -- ta mun -- di mi -- se -- re --
   re no -- bis Ag --
   nus De -- i qui tol --

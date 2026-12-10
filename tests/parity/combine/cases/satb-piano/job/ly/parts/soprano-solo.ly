@@ -22,12 +22,13 @@ sopranoSoloMusic = {
 }
 
 sopranoSoloVerseOne = \lyricmode {
-  Ag -- nus De -- i qui
+  \set ignoreMelismata = ##t
+  Ag -- nus De -- i _ qui
   tol -- lis pec -- ca -- ta
   mun -- di mi -- se -- re -- re no -- bis
-  Ag -- nus De -- i qui tol -- lis pec --
+  _ Ag -- nus De -- i qui tol -- lis pec --
   ca -- ta mun -- di mi -- se -- re --
   re no -- bis Ag --
-  nus De -- i qui
+  nus De -- i _ qui
   tol -- lis pec -- ca -- ta
 }
