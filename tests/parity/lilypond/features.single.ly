@@ -18,13 +18,15 @@ voiceMusic = {
 }
 
 voiceVerseOne = \lyricmode {
+  \set ignoreMelismata = ##t
   O
   come ye faith -- ful joy --
-  ful and
+  ful _ and
   tri
 }
 
 voiceVerseTwo = \lyricmode {
+  \set ignoreMelismata = ##t
   Sing
   we
 }
