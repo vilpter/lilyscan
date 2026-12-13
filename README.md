@@ -384,12 +384,14 @@ Three corpora measure every change against ground truth, each built from a commi
   [OpenScore Lieder](https://github.com/OpenScore/Lieder) (songs for voice and piano in German,
   French and English, from where the voice enters) and
   [OpenScore String Quartets](https://github.com/OpenScore/StringQuartets).
-- **Real scans** (`eval/corpus/realscan-batch1.json`): the first printed page of each OpenScore
-  piece, from the IMSLP edition OpenScore transcribed. The ground truth is the OpenScore work
-  cut to the measures printed on that page (`realscan-batch1-pages.tsv`, checked by eye). The
-  scans themselves are not in the repository: download the files listed in
-  `realscan-batch1-sources.tsv` by hand from IMSLP, following its terms, into
-  `eval/corpus/realscan-sources/<id>/`.
+- **Real scans** (`eval/corpus/realscan-batch1.json`, `realscan-batch2.json`): the first printed
+  page of each OpenScore piece, from the IMSLP edition OpenScore transcribed. The ground truth is
+  the OpenScore work cut to the measures printed on that page (`realscan-batch<n>-pages.tsv`,
+  checked by eye). The scans themselves are not in the repository: download the files listed in
+  `realscan-batch<n>-sources.tsv` by hand from IMSLP, following its terms, into
+  `eval/corpus/realscan-sources/<id>/`. Batch 2 is a seeded, stratified sample
+  (`realscan-batch2-candidates.tsv`) with a dev/test split drawn before any download; its spec
+  description records the one later change (a piece moved from test to dev to study its failure).
 
 Real works are fetched once, at pinned revisions, into `eval/corpus/cache/`:
 

@@ -1,0 +1,36 @@
+id	stratum	source	score_id	composer	title	language	imslp_file	work	split
+horrocks-bird-and	song-en	openscore-lieder	6636096	Horrocks, Amy Elsie	The Bird and the Rose	EN	237206	Horrocks,_Amy_Elsie/_/The_Bird_and_the_Rose/lc6636096.mxl	dev
+somervell-loveliest-of	song-en	openscore-lieder	6210838	Somervell, Arthur	A Shropshire Lad / 01 Loveliest of Trees, the Cherry now	EN	529227	Somervell,_Arthur/A_Shropshire_Lad/01_Loveliest_of_Trees,_the_Cherry_now/lc6210838.mxl	dev
+gurney-under-greenwood	song-en	openscore-lieder	6157283	Gurney, Ivor	5 Elizabethan Songs / 3 Under the Greenwood Tree	EN	281985	Gurney,_Ivor/5_Elizabethan_Songs/3_Under_the_Greenwood_Tree/lc6157283.mxl	test
+warlock-along-stream	song-en	openscore-lieder	6232420	Warlock, Peter	Saudades / 1 Along the Stream	EN	476180	Warlock,_Peter/Saudades/1_Along_the_Stream/lc6232420.mxl	dev
+bantock-celestial-weaver	song-en	openscore-lieder	6211559	Bantock, Granville	5 Songs from the Chinese Poets, 1st Series / 4 The Celestial Weaver	EN	236270	Bantock,_Granville/5_Songs_from_the_Chinese_Poets,_1st_Series/4_The_Celestial_Weaver/lc6211559.mxl	dev
+burleigh-worth-while	song-en	openscore-lieder	6518082	Burleigh, Harry Thacker	5 Songs of Laurence Hope / 1 Worth While	EN	238246	Burleigh,_Harry_Thacker/5_Songs_of_Laurence_Hope/1_Worth_While/lc6518082.mxl	dev
+lehmann-wisdom-and	song-en	openscore-lieder	6645396	Lehmann, Amelia	Wisdom and Love	EN	285360	Lehmann,_Amelia/_/Wisdom_and_Love/lc6645396.mxl	test
+white-let-us	song-en	openscore-lieder	6202660	White, Maude Valérie	3 Little Songs / 3 Let Us Forget	EN	629930	White,_Maude_Valérie/3_Little_Songs/3_Let_Us_Forget/lc6202660.mxl	dev
+kralik-himmelschlussel	song-de	openscore-lieder	6165185	Kralik, Mathilde	Blumenlieder / 2 Himmelschlüssel	DE	621212	Kralik,_Mathilde/Blumenlieder/2_Himmelschlüssel/lc6165185.mxl	dev
+mendelssohn-ich-wollt	song-de	openscore-lieder	7074684	Mendelssohn, Felix	6 Duets, Op.63 / 1 Ich wollt’, meine Lieb’ ergösse sich, MWV J 5	DE	41097	Mendelssohn,_Felix/6_Duets,_Op.63/1_Ich_wollt’,_meine_Lieb’_ergösse_sich,_MWV_J_5/lc7074684.mxl	dev
+schoenberg-schone-beet	song-de	openscore-lieder	30509480	Schoenberg, Arnold	Das Buch der hängenden Gärten, Op.15 / 10 Das schöne Beet betracht ich mir im Harren	DE	23662	Schoenberg,_Arnold/Das_Buch_der_hängenden_Gärten,_Op.15/10_Das_schöne_Beet_betracht_ich_mir_im_Harren/lc30509480.mxl	test
+kinkel-liebesmacht	song-de	openscore-lieder	5988388	Kinkel, Johanna	6 Lieder, Op.19 / 3 Liebesmacht	DE	171873	Kinkel,_Johanna/6_Lieder,_Op.19/3_Liebesmacht/lc5988388.mxl	test
+cornelius-den-traum	song-de	openscore-lieder	5043569	Cornelius, Peter	Trauer und Trost, Op.3 / 4 An den Traum	DE	80679	Cornelius,_Peter/Trauer_und_Trost,_Op.3/4_An_den_Traum/lc5043569.mxl	dev
+faltis-unklarheit	song-de	openscore-lieder	6595529	Faltis, Evelyn	Lieder fernen Gedenkens, Op. posth / 1 Unklarheit	DE	86859	Faltis,_Evelyn/Lieder_fernen_Gedenkens,_Op._posth/1_Unklarheit/lc6595529.mxl	dev
+faisst-hast-nicht	song-de	openscore-lieder	6259568	Faisst, Clara Mathilda	5 Lieder, Op.6 / 2 Hast nicht ein einzig Mal zurückgeschaut	DE	621831	Faisst,_Clara_Mathilda/5_Lieder,_Op.6/2_Hast_nicht_ein_einzig_Mal_zurückgeschaut/lc6259568.mxl	test
+zemlinsky-liebe-schwalbe	song-de	openscore-lieder	30893834	Zemlinsky, Alexander von	Walzer-Gesänge, Op.6 / 1 Liebe Schwalbe	DE	02082	Zemlinsky,_Alexander_von/Walzer-Gesänge,_Op.6/1_Liebe_Schwalbe/lc30893834.mxl	dev
+holmes-hymne-au	song-fr	openscore-lieder	5986599	Holmès, Augusta Mary Anne	20 Mélodies / 13 Hymne au Soleil	FR	295514	Holmès,_Augusta_Mary_Anne/20_Mélodies/13_Hymne_au_Soleil/lc5986599.mxl	test
+bizet-pastorale	song-fr	openscore-lieder	6898041	Bizet, Georges	20 Mélodies, Op.21 / 09 Pastorale	FR	342985	Bizet,_Georges/20_Mélodies,_Op.21/09_Pastorale/lc6898041.mxl	dev
+satie-grenouille-americaine	song-fr	openscore-lieder	6994157	Satie, Erik	Ludions / 3 La grenouille américaine	FR	16888	Satie,_Erik/Ludions/3_La_grenouille_américaine/lc6994157.mxl	dev
+chausson-serre-chaude	song-fr	openscore-lieder	5057840	Chausson, Ernest	Serres chaudes, Op.24 / 1 Serre chaude	FR	26882	Chausson,_Ernest/Serres_chaudes,_Op.24/1_Serre_chaude/lc5057840.mxl	dev
+grandval-sacrifice	song-fr	openscore-lieder	6626922	Grandval, Clémence de	Sacrifice	FR	243472	Grandval,_Clémence_de/_/Sacrifice/lc6626922.mxl	test
+tosti-sogno	song-other	openscore-lieder	29748842	Tosti, Francesco Paolo	Sogno	IT	130362	Tosti,_Francesco_Paolo/_/Sogno/lc29748842.mxl	dev
+gonzaga-manha-de	song-other	openscore-lieder	6611657	Gonzaga, Chiquinha	Manhã de amor	PT	606057	Gonzaga,_Chiquinha/_/Manhã_de_amor/lc6611657.mxl	test
+rossini-linvito	song-other	openscore-lieder	30064748	Rossini, Gioachino	Soirées musicales / 5 L’invito	IT	655830	Rossini,_Gioachino/Soirées_musicales/5_L’invito/lc30064748.mxl	dev
+stanford-ask-me	choral	openscore-lieder	6794671	Stanford, Charles Villiers	A Cycle of Songs, Op.68 / 9 Ask me no more	EN	225685	Stanford,_Charles_Villiers/A_Cycle_of_Songs,_Op.68/9_Ask_me_no_more/lc6794671.mxl	test
+parratt-with-wisdom	choral	openscore-lieder	6679725	Parratt, Walter	Choral Songs in Honour of Her Majesty Queen Victoria / 01 With wisdom, goodness, grace	EN	585417	Parratt,_Walter/Choral_Songs_in_Honour_of_Her_Majesty_Queen_Victoria/01_With_wisdom,_goodness,_grace/lc6679725.mxl	test
+arne-hush-to	choral	openscore-lieder	8871933	Arne, Thomas	Hush to Peace	EN	154929	Arne,_Thomas/_/Hush_to_Peace/lc8871933.mxl	dev
+davies-old-cradle	choral	openscore-lieder	6218740	Davies, Walford	8 New Nursery Rhymes, Op.23 / 7 An old Cradle Song	EN	333826	Davies,_Walford/8_New_Nursery_Rhymes,_Op.23/7_An_old_Cradle_Song/lc6218740.mxl	dev
+dvorak-14-105	quartet	openscore-quartets	23996920	Dvořák, Antonín	String Quartet No.14, Op.105		54456	Dvořák,_Antonín/String_Quartet_No.14,_Op.105/sq23996920.mxl	dev
+arriaga-1-d	quartet	openscore-quartets	13744399	Arriaga, Juan Crisóstomo de	String Quartet No.1 in D minor		33857	Arriaga,_Juan_Crisóstomo_de/String_Quartet_No.1_in_D_minor/sq13744399.mxl	test
+glazunov-1-1	quartet	openscore-quartets	7358579	Glazunov, Alexander	String Quartet No.1, Op.1		65357	Glazunov,_Alexander/String_Quartet_No.1,_Op.1/sq7358579.mxl	dev
+busoni-1-19	quartet	openscore-quartets	11154985	Busoni, Ferruccio	String Quartet No.1, Op.19, BV 208		33482	Busoni,_Ferruccio/String_Quartet_No.1,_Op.19,_BV_208/sq11154985.mxl	dev
+beethoven-grosse-fuge	quartet	openscore-quartets	10502527	Beethoven, Ludwig van	Grosse Fuge in B-flat major, Op.133		04771	Beethoven,_Ludwig_van/Grosse_Fuge_in_B-flat_major,_Op.133/sq10502527.mxl	dev
+dittersdorf-g-kr	quartet	openscore-quartets	35678303	Dittersdorf, Carl Ditters von	String Quartet in G major, Kr.193		06724	Dittersdorf,_Carl_Ditters_von/String_Quartet_in_G_major,_Kr.193/sq35678303.mxl	test
+indy-1-35	quartet	openscore-quartets	7354505	Indy, Vincent d’	String Quartet No.1, Op.35		17471	Indy,_Vincent_d’/String_Quartet_No.1,_Op.35/sq7354505.mxl	test
