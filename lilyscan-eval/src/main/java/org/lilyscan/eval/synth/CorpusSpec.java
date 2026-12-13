@@ -16,8 +16,9 @@ import java.util.Set;
  * A corpus spec ({@code eval/corpus/*.json}): {@code {"pieces": [{"id", "category", "seed",
  * "measures", "language"?, "work"?, "first"?, "engraver"?, "source"?, "file"?, "scan"?}, ...]}}, as
  * {@code lilyscan/synth/corpus.py} reads it. A piece with a {@code work} is an excerpt of a real
- * work from {@code source}: {@code music21} (the default, as in Python), {@code openscore-lieder}
- * or {@code openscore-quartets} ({@link Sources}).
+ * work from {@code source}: {@code music21} (the default, as in Python), {@code openscore-lieder},
+ * {@code openscore-quartets}, or {@code local}, a MusicXML {@code file} relative to the spec
+ * ({@link Sources}).
  * <p>
  * A piece with a {@code scan} ({@code {"pdf": path, "page": n}}, the path relative to the spec)
  * is a real printed page: its inputs are that page, not an engraving, and {@code first} and
@@ -78,6 +79,9 @@ public final class CorpusSpec {
             }
             String source = p.path("source").asText(Sources.MUSIC21);
             if (!Sources.KNOWN.contains(source)) throw new IllegalArgumentException("unknown source '" + source + "'");
+            if (source.equals(Sources.LOCAL) && (work == null || !p.path("file").isTextual())) {
+                throw new IllegalArgumentException("a local source needs a work and a file: " + p.path("id").asText());
+            }
             Scan scan = null;
             if (p.has("scan")) {
                 if (work == null) throw new IllegalArgumentException("a scan needs a work: " + p.path("id").asText());
