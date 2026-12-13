@@ -384,12 +384,14 @@ Three corpora measure every change against ground truth, each built from a commi
   [OpenScore Lieder](https://github.com/OpenScore/Lieder) (songs for voice and piano in German,
   French and English, from where the voice enters) and
   [OpenScore String Quartets](https://github.com/OpenScore/StringQuartets).
-- **Real scans** (`eval/corpus/realscan-batch1.json`): the first printed page of each OpenScore
-  piece, from the IMSLP edition OpenScore transcribed. The ground truth is the OpenScore work
-  cut to the measures printed on that page (`realscan-batch1-pages.tsv`, checked by eye). The
-  scans themselves are not in the repository: download the files listed in
-  `realscan-batch1-sources.tsv` by hand from IMSLP, following its terms, into
-  `eval/corpus/realscan-sources/<id>/`.
+- **Real scans** (`eval/corpus/realscan-batch1.json`, `realscan-batch2.json`): the first printed
+  page of each OpenScore piece, from the IMSLP edition OpenScore transcribed. The ground truth is
+  the OpenScore work cut to the measures printed on that page (`realscan-batch<n>-pages.tsv`,
+  checked by eye). The scans themselves are not in the repository: download the files listed in
+  `realscan-batch<n>-sources.tsv` by hand from IMSLP, following its terms, into
+  `eval/corpus/realscan-sources/<id>/`. Batch 2 is a seeded, stratified sample
+  (`realscan-batch2-candidates.tsv`) with a dev/test split drawn before any download; its spec
+  description records the one later change (a piece moved from test to dev to study its failure).
 
 Real works are fetched once, at pinned revisions, into `eval/corpus/cache/`:
 
@@ -414,6 +416,15 @@ one-page `score.pdf` and as `scan.png` at the scan's own resolution, so it has o
 and `scan` variants, and `eval run` skips the others. The admission checks need an engraving,
 so they do not apply; the page is checked by eye against the ground truth instead. A page that
 renders blank (an image PDFBox cannot decode) is refused.
+
+A piece can also take its ground truth from a MusicXML file on your own machine rather than from
+a published collection: `"source": "local"`, with `file` naming the file relative to the spec and
+`work` giving its title. This is for ground truth made for the evaluation that is not published
+anywhere, such as printed pages transcribed by hand (usually as real-scan pieces); such files,
+and a spec that uses them, can stay outside the repository. Nothing is fetched and there is no
+revision to pin, so the manifest records the file's path and SHA-256: a corrected transcription
+shows as a new digest. The work's rights are what its `<rights>` element states, `unstated`
+otherwise.
 
 The seed pieces are the same as the original Python builder's: the random draws reproduce
 Python's exactly, and a test compares every piece note for note with references it made. The

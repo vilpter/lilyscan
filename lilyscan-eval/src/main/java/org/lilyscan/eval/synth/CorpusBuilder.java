@@ -35,6 +35,10 @@ import org.lilyscan.core.util.ProcessRunner;
  * ({@code score.pdf}) and as an image at its own resolution ({@code scan.png}). Nothing is
  * engraved, so the admission checks do not apply; the page is checked by eye against the ground
  * truth and the result recorded in the manifest's {@code review}.
+ * <p>
+ * A piece from the {@code local} source reads its work from a MusicXML file named relative to the
+ * spec rather than from a published collection: ground truth made for this corpus, such as a page
+ * transcribed by hand, that is kept outside the repository.
  */
 public final class CorpusBuilder {
     private CorpusBuilder() {}
@@ -79,7 +83,7 @@ public final class CorpusBuilder {
         Path specDir = specPath.toAbsolutePath().getParent();
         for (CorpusSpec.Piece spec : CorpusSpec.load(specPath)) {
             Path root = outDir.resolve(spec.id());
-            String[] origin = origin(spec, cache);
+            String[] origin = origin(spec, specDir, cache);
             Item item = new Item(spec, root, origin[0], origin[1]);
             if (only != null && !only.contains(spec.id())) {
                 // Not rebuilt now, but kept in the manifest (and checked again) when it was built before.
@@ -97,7 +101,7 @@ public final class CorpusBuilder {
             log.accept("building " + spec.id() + " (" + spec.category() + ")");
             Files.createDirectories(root);
             Score score = spec.generated() ? Generator.build(spec)
-                    : Excerpt.of(MusicXml.load(Sources.fetch(spec.source(), spec.path(), cache), "ground-truth"),
+                    : Excerpt.of(MusicXml.load(Sources.locate(spec.source(), spec.path(), specDir, cache), "ground-truth"),
                             spec.first(), spec.measures());
             if (!spec.generated()) {
                 int fingerings = Excerpt.dropFingeringChords(score);
@@ -174,17 +178,22 @@ public final class CorpusBuilder {
         return (spec.seed() * 10L + k) ^ ((long) spec.id().hashCode() << 32);
     }
 
-    /** {@code [source, rights]} for the manifest. */
-    private static String[] origin(CorpusSpec.Piece spec, Path cache) {
+    /**
+     * {@code [source, rights]} for the manifest. A {@code local} work has no pinned revision, so its
+     * source names the file and its SHA-256: a corrected transcription shows as a new digest.
+     */
+    static String[] origin(CorpusSpec.Piece spec, Path specDir, Path cache) {
         if (spec.generated()) return new String[] {"generated", null};
+        Path file = Sources.locate(spec.source(), spec.path(), specDir, cache);
         String label = switch (spec.source()) {
-            case Sources.MUSIC21 -> "music21 corpus: ";
-            case Sources.LIEDER -> "OpenScore Lieder: ";
-            case Sources.QUARTETS -> "OpenScore String Quartets: ";
-            default -> spec.source() + ": ";
+            case Sources.MUSIC21 -> "music21 corpus: " + spec.work();
+            case Sources.LIEDER -> "OpenScore Lieder: " + spec.work();
+            case Sources.QUARTETS -> "OpenScore String Quartets: " + spec.work();
+            case Sources.LOCAL -> "local file: " + spec.work() + " (" + spec.path() + ", sha256 "
+                    + Sources.digest(file) + ")";
+            default -> spec.source() + ": " + spec.work();
         };
-        Path file = Sources.fetch(spec.source(), spec.path(), cache);
-        return new String[] {label + spec.work(), Sources.rights(spec.source(), file)};
+        return new String[] {label, Sources.rights(spec.source(), file)};
     }
 
     /** Engraves into {@code outDir/score.pdf} and {@code outDir/score.png} (one page each); returns the PNG. */
