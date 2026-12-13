@@ -155,8 +155,8 @@ public final class PdfPages {
             java.util.Map.of(COSName.JBIG2_DECODE, "JBIG2");
 
     /**
-     * A renderer that decodes JPEG 2000 images ({@code JPXDecode} as their only filter) with
-     * {@link Jpx}; every other image is PDFBox's.
+     * A renderer that decodes JPEG 2000 images ({@code JPXDecode} as their only filter, with no
+     * mask or an explicit one) with {@link Jpx}; every other image is PDFBox's.
      */
     public static PDFRenderer renderer(PDDocument doc) {
         return new PDFRenderer(doc) {
@@ -183,16 +183,55 @@ public final class PdfPages {
         };
     }
 
-    /** A JPEG 2000 image decoded with {@link Jpx}, or null for any other image (or when it fails). */
+    /**
+     * A JPEG 2000 image decoded with {@link Jpx}, or null for any other image (or when it fails).
+     * An explicit mask is applied, as PDFBox applies it: a page compressed in layers, as Internet
+     * Archive scans are, keeps its music in the mask, a JBIG2 stencil over a colour layer that is
+     * a smear without it. An image with a soft or colour-key mask is left to PDFBox.
+     */
     private static BufferedImage jpx(PDImage pdImage) throws IOException {
-        if (!(pdImage instanceof PDImageXObject x) || x.getSoftMask() != null) return null;
+        if (!(pdImage instanceof PDImageXObject x) || x.getSoftMask() != null || x.getColorKeyMask() != null) {
+            return null;
+        }
         COSStream stream = x.getCOSObject();
         if (!filters(stream).equals(List.of(COSName.JPX_DECODE))) return null;
         byte[] data;
         try (java.io.InputStream in = stream.createRawInputStream()) {
             data = in.readAllBytes();
         }
-        return Jpx.decode(data);
+        BufferedImage img = Jpx.decode(data);
+        PDImageXObject mask = x.getMask();
+        return img == null || mask == null ? img : masked(img, mask.getOpaqueImage());
+    }
+
+    /**
+     * {@code img} painted only where the stencil is dark ({@code stencil} as PDFBox reads an
+     * explicit mask: 0 paints, 255 masks out), at the larger of the two sizes. Drawn rather than
+     * read pixel by pixel, so a gray image keeps its values (no linear-to-sRGB conversion).
+     */
+    static BufferedImage masked(BufferedImage img, BufferedImage stencil) {
+        int w = Math.max(img.getWidth(), stencil.getWidth());
+        int h = Math.max(img.getHeight(), stencil.getHeight());
+        BufferedImage out = drawn(img, w, h, BufferedImage.TYPE_INT_ARGB);
+        java.awt.image.Raster mask = drawn(stencil, w, h, BufferedImage.TYPE_BYTE_GRAY).getRaster();
+        java.awt.image.WritableRaster alpha = out.getAlphaRaster();
+        int[] row = new int[w];
+        for (int y = 0; y < h; y++) {
+            mask.getSamples(0, y, w, 1, 0, row);
+            for (int i = 0; i < w; i++) row[i] = 255 - row[i];
+            alpha.setSamples(0, y, w, 1, 0, row);
+        }
+        return out;
+    }
+
+    /** {@code img} drawn at {@code w} x {@code h} into a new image of {@code type}. */
+    private static BufferedImage drawn(BufferedImage img, int w, int h, int type) {
+        BufferedImage out = new BufferedImage(w, h, type);
+        java.awt.Graphics2D g = out.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(img, 0, 0, w, h, null);
+        g.dispose();
+        return out;
     }
 
     /**
@@ -206,6 +245,7 @@ public final class PdfPages {
             if (!(res.getXObject(name) instanceof PDImageXObject image)) continue;
             List<COSStream> streams = new ArrayList<>(List.of(image.getCOSObject()));
             if (image.getSoftMask() != null) streams.add(image.getSoftMask().getCOSObject());
+            if (image.getMask() != null) streams.add(image.getMask().getCOSObject());
             for (COSStream stream : streams) {
                 for (COSName filter : filters(stream)) {
                     String format = IMAGEIO_FILTERS.get(filter);
