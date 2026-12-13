@@ -153,6 +153,13 @@ public final class Generate {
         return out;
     }
 
+    /**
+     * The first line of every verse. Under {@code \lyricsto}, LilyPond would treat the notes after
+     * the first under a slur or tie as a melisma and give them no syllable; the verse instead has
+     * a token for every note, so the melisma rule is switched off where the tokens are.
+     */
+    static final String VERSE_SETTINGS = "  \\set ignoreMelismata = ##t";
+
     /** A layout line engraving one verse under a voice: \new Lyrics \lyricsto "voice" \verse */
     private static final Pattern LYRICS_LINE = Pattern.compile(
             "^[ \\t]*\\\\new Lyrics \\\\lyricsto \"([^\"]+)\" \\\\\\w+[ \\t]*(?:\\n|$)",
@@ -797,16 +804,12 @@ public final class Generate {
         return plainSyllable(text) ? text : Notation.lilyString(text);
     }
 
-    private static boolean allTieStop(Event e) {
-        for (NoteHead h : e.notes) {
-            if (!h.tieStop) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Syllables of voice 1, one line per measure; null when the verse is empty. */
+    /**
+     * Syllables of voice 1, one line per measure; null when the verse is empty. Every sounding note
+     * takes one token, a tied continuation too: its syllable, or {@code _} when it has none. The
+     * verse sets {@code ignoreMelismata} ({@link #VERSE_SETTINGS}), so LilyPond gives each note the
+     * next token instead of passing over the notes under a slur or a tie.
+     */
     private static List<String> lyricsLines(List<Measure> measures, int verse) {
         List<String> lines = new ArrayList<>();
         boolean found = false;
@@ -821,9 +824,6 @@ public final class Generate {
             for (Event e : voice != null ? voice.events : List.<Event>of()) {
                 if (Event.REST.equals(e.kind) || e.grace || e.notes.isEmpty()) {
                     continue;
-                }
-                if (allTieStop(e)) {
-                    continue; // tied continuation: no new syllable
                 }
                 Lyric lyric = null;
                 for (Lyric ly : e.lyrics) {
@@ -1025,6 +1025,7 @@ public final class Generate {
                     continue;
                 }
                 out.add(sv.lyrics.get(j) + " = \\lyricmode {");
+                out.add(VERSE_SETTINGS);
                 out.addAll(lines);
                 out.add("}");
                 out.add("");

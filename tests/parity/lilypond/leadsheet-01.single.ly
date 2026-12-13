@@ -34,18 +34,19 @@ voiceMusic = {
 }
 
 voiceVerseOne = \lyricmode {
-  A -- maz -- ing grace how
-  sweet the sound that saved a wretch like me
+  \set ignoreMelismata = ##t
+  A -- maz -- ing grace how _
+  sweet the sound that saved a _ wretch like me
   A -- maz -- ing grace how sweet the sound that
   saved a wretch like me A --
   maz -- ing grace how sweet the
-  sound that saved a wretch like me A -- maz -- ing
+  sound that saved a wretch like me _ A -- maz -- ing
   grace how sweet the sound that saved
-  a wretch like me A --
+  a wretch like me A -- _
   maz -- ing grace how sweet the sound that saved a wretch like
   me A -- maz -- ing grace how sweet the sound that saved
   a wretch like me A -- maz --
-  ing grace how sweet the sound that saved
+  ing grace how sweet the sound _ that saved
 }
 
 harmonies = \chordmode {
