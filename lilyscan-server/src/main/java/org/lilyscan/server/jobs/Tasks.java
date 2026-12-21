@@ -38,6 +38,7 @@ import org.lilyscan.core.runtime.Settings;
 import org.lilyscan.core.util.Py;
 import org.lilyscan.engine.audiveris.AudiverisRun;
 import org.lilyscan.engine.audiveris.AudiverisRunner;
+import org.lilyscan.engine.audiveris.EngineSettings;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -171,6 +172,18 @@ public final class Tasks {
         });
     }
 
+    /** Stage 1 found every page of the job born-digital (none when the job was not prepared). */
+    static boolean bornDigital(Path root) {
+        Path report = root.resolve("prepared").resolve("report.json");
+        if (!Files.isRegularFile(report)) return false;
+        JsonNode pages = readJson(report);
+        if (pages.isEmpty()) return false;
+        for (JsonNode p : pages) {
+            if (!p.path("born_digital").asBoolean(false)) return false;
+        }
+        return true;
+    }
+
     private static boolean scanLike(Path root) {
         Path report = root.resolve("prepared").resolve("report.json");
         if (!Files.isRegularFile(report)) return false;
@@ -199,10 +212,12 @@ public final class Tasks {
                 candidates.add(new Candidate("uploaded",
                         job.inputs().stream().map(n -> root.resolve("input").resolve(n)).toList(), "engine"));
             }
-            Map<String, String> constants = new LinkedHashMap<>();
+            Map<String, String> own = new LinkedHashMap<>();
             job.options().path("audiveris_constants").fields()
-                    .forEachRemaining(e -> constants.put(e.getKey(), e.getValue().isTextual() ? e.getValue().asText()
+                    .forEachRemaining(e -> own.put(e.getKey(), e.getValue().isTextual() ? e.getValue().asText()
                             : e.getValue().toString()));
+            // The engine settings for this kind of input; the job's own constants win.
+            Map<String, String> constants = EngineSettings.forBook(bornDigital(root), own);
             JsonNode ocr = job.options().get("ocr_languages");
             String ocrLanguages = ocr == null || ocr.isNull() ? null : ocr.asText();
             Path report = root.resolve("prepared/report.json");

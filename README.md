@@ -451,6 +451,14 @@ compare with a baseline from the same platform, item by item in `results.json`.)
 
 - `--repair` applies Lilyscan's repairs and confidence before scoring, and lists every repair.
 - `--prepare` sends scans and photos through Stage 1 first, as a job does.
+- The engine reads each input with the settings a job would use: Audiveris's defaults for a
+  born-digital PDF, the `Poor` input quality and the `Leland` font for anything else (see
+  `EngineSettings`). An input not sent through Stage 1 counts as not born-digital.
+  `--engine-constant key=value` (repeatable) replaces one of those settings or adds another
+  Audiveris constant, for example
+  `--engine-constant org.audiveris.omr.sheet.Profiles.defaultQuality=Standard`. Each cached engine
+  run records its constants, and a run made with others is run again. To keep the runs of two
+  settings, give each its own `--work`.
 - `--lilypond` also generates LilyPond and reports how often it compiles (Q1) and passes bar
   checks (Q2).
 - New engine runs need the OCR models (`TESSDATA_PREFIX`).
