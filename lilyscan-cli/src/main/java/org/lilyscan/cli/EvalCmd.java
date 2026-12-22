@@ -7,6 +7,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.TreeMap;
 import java.util.concurrent.Callable;
 import org.lilyscan.core.runtime.Settings;
 import org.lilyscan.eval.Calibrate;
@@ -65,19 +66,29 @@ final class EvalCmd implements Runnable {
         @Option(names = "--notes", description = "Free text recorded with the results.")
         String notes = "";
 
+        @Option(names = "--engine-constant", arity = "1", description = "An Audiveris constant, key=value, replacing "
+                + "Lilyscan's engine setting of that key on every run (repeatable). Cached runs made otherwise are run again.")
+        List<String> engineConstants = new ArrayList<>();
+
         @Override
         public Integer call() throws Exception {
             for (String v : variants) {
                 if (!Corpus.VARIANTS.contains(v)) throw new IllegalArgumentException("unknown variant " + v);
+            }
+            Map<String, String> constants = new TreeMap<>();
+            for (String kv : engineConstants) {
+                int eq = kv.indexOf('=');
+                if (eq <= 0) throw new IllegalArgumentException("--engine-constant needs key=value: " + kv);
+                constants.put(kv.substring(0, eq).strip(), kv.substring(eq + 1).strip());
             }
             List<Corpus.Item> items = new ArrayList<>(Corpus.load(corpus));
             if (!only.isEmpty()) items.removeIf(i -> !Set.copyOf(only).contains(i.id()));
             if (!category.isEmpty()) items.removeIf(i -> !Set.copyOf(category).contains(i.category()));
             Settings s = Settings.fromEnv();
             List<Harness.ItemResult> results = Harness.run(items, work, variants, jobs, s,
-                    new Harness.Options(!noReuse, lilypond, repair, prepare));
+                    new Harness.Options(!noReuse, lilypond, repair, prepare, constants));
             Path dir = out != null ? out : Path.of("eval/results").resolve(label);
-            Path path = Harness.writeResults(results, dir, label, notes, s);
+            Path path = Harness.writeResults(results, dir, label, notes, s, constants);
             System.out.println(Files.readString(path));
             return 0;
         }

@@ -44,6 +44,7 @@ import org.lilyscan.core.util.Py;
 import org.lilyscan.core.vector.VectorOracle;
 import org.lilyscan.engine.audiveris.AudiverisRun;
 import org.lilyscan.engine.audiveris.AudiverisRunner;
+import org.lilyscan.engine.audiveris.EngineSettings;
 import org.lilyscan.engine.audiveris.OmrReader;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -61,8 +62,20 @@ public final class Harness {
     /** Input variants prepared before the engine with {@code prepare}. */
     static final List<String> PREPARED_VARIANTS = List.of("pdf", "scan", "photo");
 
-    /** Options of a run ({@code lilyscan eval run}). */
-    public record Options(boolean reuse, boolean lilypond, boolean repair, boolean prepare) {}
+    /**
+     * Options of a run ({@code lilyscan eval run}). {@code engineConstants} are Audiveris
+     * constants that replace Lilyscan's engine settings of the same key, as a job's own do.
+     */
+    public record Options(boolean reuse, boolean lilypond, boolean repair, boolean prepare,
+            Map<String, String> engineConstants) {
+        public Options {
+            engineConstants = java.util.Collections.unmodifiableMap(new TreeMap<>(engineConstants));
+        }
+
+        public Options(boolean reuse, boolean lilypond, boolean repair, boolean prepare) {
+            this(reuse, lilypond, repair, prepare, Map.of());
+        }
+    }
 
     /** One item and variant, scored. */
     public static final class ItemResult {
@@ -144,9 +157,16 @@ public final class Harness {
 
     private record Engine(Score score, Double wallS, List<String> errors, boolean cached, Map<String, Object> report) {}
 
+    /**
+     * The engine's output for an item and variant. The engine runs with Lilyscan's settings for
+     * the input (born-digital or not, as Stage 1 found it; unprepared input is not born-digital,
+     * as in a job that is not prepared) and {@code overrides} on top. A cached run is reused only
+     * when it was made with the same constants and launcher; with {@code overrides} null, any
+     * cached run is taken as it is.
+     */
     @SuppressWarnings("unchecked")
     private static Engine engineOutput(Corpus.Item item, String variant, Path work, Settings settings, boolean reuse,
-            boolean prepare) throws IOException {
+            boolean prepare, Map<String, String> overrides) throws IOException {
         Path outDir = engineDir(work, item, variant, prepare);
         Path summaryPath = outDir.resolve("run.json");
         boolean cached = reuse && Files.isRegularFile(summaryPath);
@@ -158,16 +178,25 @@ public final class Harness {
             report = preparedInput(item, variant, outDir);
             cached = false;
         }
-        Map<String, Object> summary;
+        boolean bornDigital = report != null && Boolean.TRUE.equals(report.get("born_digital"));
+        Map<String, String> constants = EngineSettings.forBook(bornDigital, overrides == null ? Map.of() : overrides);
+        Map<String, Object> summary = null;
         if (cached) {
             summary = MAPPER.readValue(summaryPath.toFile(), LinkedHashMap.class);
-        } else {
+            if (overrides != null && !madeWith(summary, constants, settings.audiverisBin())) {
+                summary = null;
+                cached = false;
+            }
+        }
+        if (summary == null) {
             // Unprepared, an image is still scaled down to the engine's size limit, as a job's
             // uploaded pages are.
             Path source = prepared ? preparedSource(outDir, variant)
                     : variant.equals("pdf") ? item.input(variant) : EngineLimit.fitImage(item.input(variant), outDir);
-            AudiverisRun run = AudiverisRunner.run(List.of(source), outDir, null, null, settings, null, null);
+            AudiverisRun run = AudiverisRunner.run(List.of(source), outDir, constants, null, settings, null, null);
             summary = new LinkedHashMap<>();
+            if (!constants.isEmpty()) summary.put("constants", constants);
+            if (settings.audiverisBin() != null) summary.put("audiveris_bin", settings.audiverisBin());
             summary.put("ok", run.ok());
             summary.put("wall_s", Py.round(run.wallS(), 2));
             summary.put("mxl_files", run.mxlFiles().stream().map(p -> p.getFileName().toString()).toList());
@@ -208,7 +237,18 @@ public final class Harness {
 
     /** The engine's score for an item and variant, unprepared and cached (as calibration reads it). */
     static Score engineScore(Corpus.Item item, String variant, Path work, Settings settings) throws IOException {
-        return engineOutput(item, variant, work, settings, true, false).score();
+        return engineOutput(item, variant, work, settings, true, false, Map.of()).score();
+    }
+
+    /**
+     * A cached run's summary was made with these constants and this launcher (null: the bundled
+     * engine). A summary that records none was made with no constants and the bundled engine.
+     */
+    static boolean madeWith(Map<String, Object> summary, Map<String, String> constants, String audiverisBin) {
+        Map<String, String> had = new TreeMap<>();
+        if (summary.get("constants") instanceof Map<?, ?> m) m.forEach((k, v) -> had.put(String.valueOf(k), String.valueOf(v)));
+        Object bin = summary.get("audiveris_bin");
+        return had.equals(new TreeMap<>(constants)) && java.util.Objects.equals(bin == null ? null : bin.toString(), audiverisBin);
     }
 
     /** The cached engine output of an earlier {@code eval run}, or null when there is none. */
@@ -224,7 +264,7 @@ public final class Harness {
         boolean prepared = prepare && PREPARED_VARIANTS.contains(variant);
         if (!Files.isRegularFile(dir.resolve("run.json"))) return null;
         if (prepared && !Files.isRegularFile(dir.resolve("prepare.json"))) return null;
-        Engine e = engineOutput(item, variant, work, settings, true, prepare);
+        Engine e = engineOutput(item, variant, work, settings, true, prepare, null);
         return new Cached(e.score(), e.errors(), dir);
     }
 
@@ -284,7 +324,7 @@ public final class Harness {
 
     public static ItemResult evaluateItem(Corpus.Item item, String variant, Path work, Settings settings, Options o) throws IOException {
         Score gt = MusicXml.load(item.groundTruth(), "ground-truth");
-        Engine eng = engineOutput(item, variant, work, settings, o.reuse(), o.prepare());
+        Engine eng = engineOutput(item, variant, work, settings, o.reuse(), o.prepare(), o.engineConstants());
         Score pred = eng.score();
         Double wallS = eng.wallS();
         List<String> errors = eng.errors();
@@ -296,7 +336,7 @@ public final class Harness {
         // As in a job: when Stage 1 found no page edges (a scan), the page as uploaded is
         // transcribed too, and the run Lilyscan expects to have more right is kept.
         if (o.repair() && prepared != null && Boolean.FALSE.equals(prepared.get("page_found"))) {
-            Engine alt = engineOutput(item, variant, work, settings, o.reuse(), false);
+            Engine alt = engineOutput(item, variant, work, settings, o.reuse(), false, o.engineConstants());
             Processed other = process(alt.score(), engineDir(work, item, variant, false), o.repair(), null);
             double mine = pred != null ? expectedRight(pred) : -1.0;
             double theirs = alt.score() != null ? expectedRight(alt.score()) : -1.0;
@@ -438,8 +478,14 @@ public final class Harness {
     }
 
     /** Writes {@code results.json} and {@code summary.md}; returns the summary's path. */
-    @SuppressWarnings("unchecked")
     public static Path writeResults(List<ItemResult> results, Path outDir, String label, String notes, Settings settings) throws IOException {
+        return writeResults(results, outDir, label, notes, settings, Map.of());
+    }
+
+    /** As above, recording the run's engine constant overrides when there are any. */
+    @SuppressWarnings("unchecked")
+    public static Path writeResults(List<ItemResult> results, Path outDir, String label, String notes, Settings settings,
+            Map<String, String> engineConstants) throws IOException {
         Files.createDirectories(outDir);
         Map<String, Map<String, Object>> summary = summarize(results);
         Map<String, Object> env = new LinkedHashMap<>();
@@ -453,6 +499,8 @@ public final class Harness {
                 + "-with-java-" + System.getProperty("java.version"));
         env.put("processor", "");
         env.put("notes", notes);
+        if (!engineConstants.isEmpty()) env.put("engine_constants", new TreeMap<>(engineConstants));
+        if (settings.audiverisBin() != null) env.put("audiveris_bin", settings.audiverisBin());
         Map<String, Object> doc = new LinkedHashMap<>();
         doc.put("environment", env);
         doc.put("summary", summary);

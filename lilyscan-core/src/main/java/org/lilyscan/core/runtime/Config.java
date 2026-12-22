@@ -32,6 +32,11 @@ public final class Config {
     /** Audiveris gives up on a sheet when one step takes longer than this (120 s by default). Pages
      *  mixing small and normal noteheads can take longer in HEADS on a busy machine. */
     public static final String AUDIVERIS_STEP_TIMEOUT_KEY = "org.audiveris.omr.Main.sheetStepTimeOut";
+    /** The input quality the engine assumes: {@code Synthetic}, {@code Standard} (its default) or
+     *  {@code Poor}, which allows gaps between a stem and its head and within a stem. */
+    public static final String AUDIVERIS_QUALITY_KEY = "org.audiveris.omr.sheet.Profiles.defaultQuality";
+    /** The music font the engine draws its symbol templates from ({@code Bravura} by default). */
+    public static final String AUDIVERIS_MUSIC_FONT_KEY = "org.audiveris.omr.ui.symbol.MusicFont.defaultMusicFamily";
 
     /** Stage 0: born-digital PDF pages are rendered at this resolution for the engine. */
     public static final int PDF_RENDER_DPI = 400;

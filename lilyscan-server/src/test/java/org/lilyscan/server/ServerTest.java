@@ -39,14 +39,19 @@ class ServerTest {
 
     @TempDir Path data;
     private LilyscanServer server;
+    private final FakeEngine engine = new FakeEngine();
     private String base;
     private final HttpClient http = HttpClient.newHttpClient();
 
     /** Copies the fixture's project into the run folder, as Audiveris would write it. */
     static final class FakeEngine implements Tasks.Engine {
+        /** The constants of the latest run. */
+        volatile Map<String, String> constants;
+
         @Override
         public AudiverisRun transcribe(List<Path> inputs, Path outDir, Map<String, String> constants,
                 String ocrLanguages, Integer pages) {
+            this.constants = constants;
             try {
                 Files.createDirectories(outDir);
                 Path omr = Files.copy(FIXTURE.resolve("book.omr"), outDir.resolve("book.omr"));
@@ -74,7 +79,7 @@ class ServerTest {
         Assumptions.assumeTrue(Compile.lilypondVersion(env) != null, "LilyPond not found (set LILYPOND_BIN)");
         Settings s = new Settings(data, env.lilypondBin(), null, env.lilypondTimeoutS(), 60, 1, 60, "eng",
                 "inline", null, "1G");
-        server = new LilyscanServer(s, new FakeEngine());
+        server = new LilyscanServer(s, engine);
         base = "http://127.0.0.1:" + server.start(0);
     }
 
@@ -160,6 +165,7 @@ class ServerTest {
         assertEquals(List.of("counts", "device", "engine", "geometry", "ir", "lilypond", "musicxml", "prepare", "qa",
                 "repairs", "review"), JSON.convertValue(report, Map.class).keySet().stream().sorted().toList());
         assertEquals("vector", report.at("/prepare/0/kind").asText());
+        assertEquals(Map.of(), engine.constants, "a born-digital PDF is read with the engine's defaults");
         assertEquals("[\"overlays/page-1.png\"]", report.at("/geometry/overlays").toString());
         assertTrue(report.at("/lilypond/svg").size() >= 1);
 

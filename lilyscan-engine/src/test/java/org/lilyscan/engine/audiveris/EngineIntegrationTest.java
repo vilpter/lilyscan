@@ -1,6 +1,7 @@
 package org.lilyscan.engine.audiveris;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.InputStream;
@@ -96,6 +97,37 @@ class EngineIntegrationTest {
         AudiverisRun r = AudiverisRunner.run(List.of(page), tmp.resolve("engine"),
                 Map.of(Config.AUDIVERIS_STEP_TIMEOUT_KEY, "1"), null, settings, null, 1);
         assertTrue(r.log().contains("Timeout 1 seconds for step"), () -> tail(r.log()));
+    }
+
+    @Test
+    void musicFontConstantIsHonoured(@TempDir Path tmp) throws Exception {
+        // The font the head templates come from is saved with the sheet's scale.
+        Assumptions.assumeTrue(run.ok());
+        assertTrue(sheetXml(run.omrFiles().get(0)).contains("<music-font name=\"Bravura\""));
+        AudiverisRun r = AudiverisRunner.run(List.of(page), tmp.resolve("engine"), EngineSettings.forBook(false), null,
+                settings, null, 1);
+        assertTrue(r.ok(), () -> tail(r.log()));
+        assertTrue(sheetXml(r.omrFiles().get(0)).contains("<music-font name=\"Leland\""), () -> tail(r.log()));
+        assertFalse(r.log().contains("Error registering constant"), () -> tail(r.log()));
+    }
+
+    @Test
+    void qualityConstantIsRead(@TempDir Path tmp) {
+        // The input quality leaves no trace in the output, so prove the key is read: a value that
+        // is not an input quality must be refused by name. Audiveris reports it at once, then
+        // stalls in a later step and takes a minute to give up, so the run is cut short.
+        Settings quick = new Settings(settings.dataDir(), settings.lilypondBin(), settings.audiverisBin(),
+                settings.lilypondTimeoutS(), 30, 30, 1, settings.ocrLanguages(), settings.dispatch(), settings.webDir(),
+                settings.audiverisMaxHeap());
+        AudiverisRun r = AudiverisRunner.run(List.of(page), tmp.resolve("engine"),
+                Map.of(Config.AUDIVERIS_QUALITY_KEY, "NoSuchQuality"), null, quick, null, 1);
+        assertTrue(r.log().contains("Error registering constant " + Config.AUDIVERIS_QUALITY_KEY), () -> tail(r.log()));
+    }
+
+    static String sheetXml(Path omr) throws Exception {
+        try (ZipFile z = new ZipFile(omr.toFile()); InputStream in = z.getInputStream(z.getEntry("sheet#1/sheet#1.xml"))) {
+            return new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        }
     }
 
     static String suffix(Path p) {
