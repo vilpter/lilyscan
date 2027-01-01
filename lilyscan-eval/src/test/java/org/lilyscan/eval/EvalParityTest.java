@@ -36,7 +36,7 @@ class EvalParityTest {
             tests.add(DynamicTest.dynamicTest(name, () -> {
                 Score gt = IrJson.readScore(jobs.resolve(c.get("gt").asText()).resolve("ir/score.json"));
                 Score pred = c.get("pred").isNull() ? null : IrJson.readScore(jobs.resolve(c.get("pred").asText()).resolve("ir/score.json"));
-                if (pred != null) Confidence.calibrate(pred);
+                if (pred != null) Confidence.calibrate(pred, Parity.referenceModel());
                 String got = PyJson.write(IrJson.mapper().valueToTree(Compare.compare(gt, pred).toMap()), PyJson.Style.jsonDumps(1));
                 assertEquals(PyJson.write(c.get("comparison"), PyJson.Style.jsonDumps(1)), got, "comparison");
                 if (pred != null) {

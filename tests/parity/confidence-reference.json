@@ -1,0 +1,145 @@
+{
+ "features": [
+  "grade",
+  "no_grade",
+  "grade_below_0_5",
+  "grade_below_0_8",
+  "grade_below_0_9",
+  "voice_fills",
+  "rhythm_repaired",
+  "clef_repaired",
+  "out_of_range",
+  "rest",
+  "chord",
+  "grace",
+  "tuplet",
+  "altered",
+  "density",
+  "voices",
+  "measure_min_grade",
+  "column_fills",
+  "staff_fill_rate",
+  "staff_mean_grade",
+  "score_fill_rate",
+  "score_mean_grade",
+  "score_located"
+ ],
+ "weights": [
+  0.95392,
+  -0.342707,
+  0.941449,
+  -0.294427,
+  0.128005,
+  1.601159,
+  -1.137073,
+  -0.104893,
+  -1.676804,
+  0.046115,
+  -0.515806,
+  0.0,
+  0.087066,
+  0.105437,
+  0.12355,
+  -0.657981,
+  2.356895,
+  -0.287181,
+  0.042689,
+  1.483494,
+  0.438034,
+  9.76627,
+  4.917566
+ ],
+ "bias": -17.272963,
+ "calibration": [
+  [
+   0.012399,
+   0.057143
+  ],
+  [
+   0.070067,
+   0.171429
+  ],
+  [
+   0.169842,
+   0.204082
+  ],
+  [
+   0.271677,
+   0.253061
+  ],
+  [
+   0.40608,
+   0.416327
+  ],
+  [
+   0.561302,
+   0.479592
+  ],
+  [
+   0.697206,
+   0.591837
+  ],
+  [
+   0.799951,
+   0.667347
+  ],
+  [
+   0.843204,
+   0.812245
+  ],
+  [
+   0.87996,
+   0.832653
+  ],
+  [
+   0.910196,
+   0.859184
+  ],
+  [
+   0.924077,
+   0.914286
+  ],
+  [
+   0.932808,
+   0.955102
+  ],
+  [
+   0.941918,
+   0.957143
+  ],
+  [
+   0.96034,
+   0.976327
+  ],
+  [
+   0.986623,
+   1.0
+  ]
+ ],
+ "trained": {
+  "corpora": [
+   "seed",
+   "repertoire"
+  ],
+  "events": 19637,
+  "created": "2026-09-27T13:27:35+00:00",
+  "evaluation": [
+   {
+    "corpus": "seed",
+    "events": 14569,
+    "accuracy": 0.8367,
+    "ece_in_sample": 0.007,
+    "ece_out_of_fold": 0.0086,
+    "ece_engine_grade": 0.0629
+   },
+   {
+    "corpus": "repertoire",
+    "events": 5068,
+    "accuracy": 0.7782,
+    "ece_in_sample": 0.0348,
+    "ece_out_of_fold": 0.0388,
+    "ece_engine_grade": 0.0731
+   }
+  ]
+ }
+}

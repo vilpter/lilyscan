@@ -12,6 +12,15 @@ public final class Parity {
     private Parity() {}
 
     /** QA checks added after the Python reference was retired: not in its reports. */
+    /**
+     * The confidence model the committed parity references were written with
+     * ({@code tests/parity/confidence-reference.json}). Parity tests calibrate with it, not with the
+     * packaged model, so that refitting the packaged model leaves them unchanged.
+     */
+    public static org.lilyscan.core.repair.Confidence.Model referenceModel() {
+        return org.lilyscan.core.repair.Confidence.parse(Repo.readJson(Repo.parity("confidence-reference.json")));
+    }
+
     public static final java.util.Set<String> JAVA_ONLY_CHECKS = java.util.Set.of("Q10");
 
     /**

@@ -22,6 +22,7 @@ import org.lilyscan.core.omr.OmrBook;
 import org.lilyscan.core.omr.OmrException;
 import org.lilyscan.core.repair.Confidence;
 import org.lilyscan.core.repair.Repairs;
+import org.lilyscan.core.vector.VectorOracle;
 import org.lilyscan.core.runtime.Settings;
 import org.lilyscan.core.util.Py;
 import org.slf4j.Logger;
@@ -50,25 +51,46 @@ public final class Calibrate {
 
     /** Features and labels from cached engine output (engine runs are not repeated when cached). */
     public static List<Sample> collect(List<Corpus.Item> items, Path work, Settings settings) throws IOException {
+        return collect(items, work, settings, false);
+    }
+
+    /**
+     * Features and labels from cached engine output. With {@code prepare}, from the runs an
+     * {@code eval run --prepare} reads (see {@link Harness#preparedRuns}), with Stage 4 on
+     * born-digital PDFs as there; without, from the unprepared runs.
+     */
+    public static List<Sample> collect(List<Corpus.Item> items, Path work, Settings settings, boolean prepare) throws IOException {
         List<Sample> samples = new ArrayList<>();
         for (Corpus.Item item : items) {
             Score gt = MusicXml.load(item.groundTruth(), "ground-truth");
             for (String variant : Corpus.VARIANTS) {
-                Score pred = Harness.engineScore(item, variant, work, settings);
-                if (pred == null) continue;
-                Path omr = Harness.firstOmrIn(work.resolve(item.id()).resolve(variant));
-                OmrBook book = null;
-                if (omr != null) {
-                    try {
-                        book = Harness.readOmr(omr); // boxes are already attached, for the repairs
-                    } catch (OmrException e) {
-                        log.warn("{}/{}: {}", item.id(), variant, e.getMessage());
-                    }
+                if (!item.has(variant)) continue; // a real printed page has only pdf and scan
+                List<Harness.Run> runs;
+                if (prepare) {
+                    runs = Harness.preparedRuns(item, variant, work, settings);
+                } else {
+                    Score pred = Harness.engineScore(item, variant, work, settings);
+                    runs = pred == null ? List.of() : List.of(new Harness.Run(pred, work.resolve(item.id()).resolve(variant)));
                 }
-                Repairs.apply(pred, book);
-                Map<Event, Boolean> labels = Compare.correctEvents(gt, pred);
-                for (Map.Entry<Event, double[]> f : Confidence.eventFeatures(pred)) {
-                    samples.add(new Sample(item.id(), f.getValue(), labels.getOrDefault(f.getKey(), false), f.getKey().confidence));
+                for (Harness.Run run : runs) {
+                    Score pred = run.score();
+                    Path omr = Harness.firstOmrIn(run.dir());
+                    OmrBook book = null;
+                    if (omr != null) {
+                        try {
+                            book = Harness.readOmr(omr); // boxes are already attached, for the repairs
+                        } catch (OmrException e) {
+                            log.warn("{}/{}: {}", item.id(), variant, e.getMessage());
+                        }
+                    }
+                    if (prepare && variant.equals("pdf") && book != null && run.dir().getFileName().toString().endsWith("-prepared")) {
+                        VectorOracle.apply(pred, item.input(variant), book);
+                    }
+                    Repairs.apply(pred, book);
+                    Map<Event, Boolean> labels = Compare.correctEvents(gt, pred);
+                    for (Map.Entry<Event, double[]> f : Confidence.eventFeatures(pred)) {
+                        samples.add(new Sample(item.id(), f.getValue(), labels.getOrDefault(f.getKey(), false), f.getKey().confidence));
+                    }
                 }
             }
         }

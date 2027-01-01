@@ -240,6 +240,25 @@ public final class Harness {
         return engineOutput(item, variant, work, settings, true, false, Map.of()).score();
     }
 
+    /** One engine run read for calibration: its score and the directory holding its {@code .omr}. */
+    record Run(Score score, Path dir) {}
+
+    /**
+     * The engine runs an {@code eval run --prepare} reads for an item and variant, as calibration
+     * samples them: the prepared run and, where Stage 1 found no page edges, the run of the page as
+     * uploaded, which a job weighs against it. Cached runs made with the same settings are reused.
+     */
+    static List<Run> preparedRuns(Corpus.Item item, String variant, Path work, Settings settings) throws IOException {
+        List<Run> runs = new ArrayList<>();
+        Engine eng = engineOutput(item, variant, work, settings, true, true, Map.of());
+        if (eng.score() != null) runs.add(new Run(eng.score(), engineDir(work, item, variant, true)));
+        if (eng.report() != null && Boolean.FALSE.equals(eng.report().get("page_found"))) {
+            Score alt = engineOutput(item, variant, work, settings, true, false, Map.of()).score();
+            if (alt != null) runs.add(new Run(alt, engineDir(work, item, variant, false)));
+        }
+        return runs;
+    }
+
     /**
      * A cached run's summary was made with these constants and this launcher (null: the bundled
      * engine). A summary that records none was made with no constants and the bundled engine.

@@ -188,7 +188,8 @@ public final class Confidence {
         }
     }
 
-    static Model parse(JsonNode model) {
+    /** A model from its JSON form, or null when it was fitted on another feature set. */
+    public static Model parse(JsonNode model) {
         List<String> features = new ArrayList<>();
         model.path("features").forEach(f -> features.add(f.asText()));
         if (!features.equals(FEATURES)) return null; // trained on another feature set
