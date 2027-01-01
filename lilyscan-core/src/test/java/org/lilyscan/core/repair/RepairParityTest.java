@@ -43,7 +43,7 @@ class RepairParityTest {
             tests.add(DynamicTest.dynamicTest(name, () -> {
                 Score score = IrJson.readScore(Repo.parity("omr/" + name + ".score.json"));
                 List<Repair> repairs = Repairs.apply(score, book(Repo.parity("omr/" + name + ".book.json")));
-                Confidence.calibrate(score);
+                Confidence.calibrate(score, Parity.referenceModel());
                 Parity.assertSameText(Repo.read(Repo.parity("omr/" + name + ".repairs.json")), repairsJson(repairs), name + " repairs");
                 Parity.assertSameText(Repo.read(Repo.parity("omr/" + name + ".repaired.score.json")), IrJson.toJson(score),
                         name + " repaired score");
@@ -74,7 +74,7 @@ class RepairParityTest {
                     Path pdf = Path.of(Repo.readJson(run.resolve("run.json")).get("pdf").asText());
                     List<Repair> log = new ArrayList<>(VectorOracle.apply(score, pdf, book));
                     log.addAll(Repairs.apply(score, book));
-                    boolean calibrated = Confidence.calibrate(score);
+                    boolean calibrated = Confidence.calibrate(score, Parity.referenceModel());
                     var expected = Repo.readJson(run.resolve("final.repairs.json"));
                     assertEquals(expected.get("calibrated").asBoolean(), calibrated);
                     Parity.assertSameText(PyJson.write(expected.get("repairs"), PyJson.Style.jsonDumps(1)) + "\n",
@@ -85,7 +85,7 @@ class RepairParityTest {
             if (n.asText().endsWith("-scan")) {
                 tests.add(DynamicTest.dynamicTest(n.asText() + " calibrated", () -> {
                     Score score = IrJson.readScore(run.resolve("rules.score.json"));
-                    Confidence.calibrate(score);
+                    Confidence.calibrate(score, Parity.referenceModel());
                     Parity.assertSameText(Repo.read(run.resolve("final.score.json")), IrJson.toJson(score), "score");
                 }));
             }

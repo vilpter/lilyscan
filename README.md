@@ -471,6 +471,13 @@ calibration error per corpus):
 java -jar lilyscan.jar eval calibrate
 ```
 
+`--prepare` fits on the engine runs `eval run --prepare` scores (the prepared run, plus the page
+as uploaded where Stage 1 found no edges, and Stage 4 on born-digital PDFs), so the model learns
+from what a job actually sees. The packaged model was fitted that way on the seed and repertoire
+corpora and the train split of a local corpus of real printed pages. The parity tests calibrate
+with `tests/parity/confidence-reference.json`, the model their references were written with, so a
+refit does not change them.
+
 To see what kind of mistakes the engine makes, `eval taxonomy` sorts every difference between the
 raw engine output (before repairs) and the ground truth into categories, per staff-measure:
 wrong pitch or accidental, a whole measure shifted the same way (as under a misread clef), wrong

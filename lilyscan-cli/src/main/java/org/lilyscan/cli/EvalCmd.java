@@ -105,12 +105,15 @@ final class EvalCmd implements Runnable {
         @Option(names = "--out")
         Path out = Path.of("lilyscan-core/src/main/resources/org/lilyscan/core/repair/confidence.json");
 
+        @Option(names = "--prepare", description = "Fit on the runs `eval run --prepare` reads: the prepared run, and the page as uploaded where Stage 1 found no edges.")
+        boolean prepare;
+
         @Override
         @SuppressWarnings("unchecked")
         public Integer call() throws Exception {
             Settings s = Settings.fromEnv();
             Map<String, List<Calibrate.Sample>> corpora = new LinkedHashMap<>();
-            for (Path c : corpus) corpora.put(c.getFileName().toString(), Calibrate.collect(Corpus.load(c), work, s));
+            for (Path c : corpus) corpora.put(c.getFileName().toString(), Calibrate.collect(Corpus.load(c), work, s, prepare));
             Map<String, Object> model = Calibrate.calibrate(corpora, out);
             for (Object o : (List<Object>) ((Map<String, Object>) model.get("trained")).get("evaluation")) {
                 Map<String, Object> row = (Map<String, Object>) o;
